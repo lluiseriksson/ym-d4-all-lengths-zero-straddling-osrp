@@ -1,0 +1,36 @@
+name: Verify Lean 4.36.0 & Zero-Float Certificates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Compile & Axiom-Audit Lean 4.36.0 (0 sorry, 0 Classical.choice, 0 ofReduceBool)
+        run: |
+          lean -DwarningAsError=true lean/D4ZeroStraddlingClassification.lean | tee lean_audit.log
+          if grep -E "sorryAx|Classical\.choice|ofReduceBool" lean_audit.log; then
+            echo "FORBIDDEN AXIOM DETECTED!"
+            exit 1
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run AST-pure zero-float certificates & adversarial pytest
+        run: |
+          pip install pytest
+          python -W error python/verify_all_lengths_osrp.py
+          pytest -W error -v tests/test_all_lengths_osrp.py

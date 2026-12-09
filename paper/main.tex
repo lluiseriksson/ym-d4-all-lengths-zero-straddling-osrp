@@ -1,0 +1,542 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=2em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ReTr}{\operatorname{Re}\operatorname{Tr}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\spanx}{\operatorname{span}_{x_0}}
+
+\title{\textbf{Exact All-Lengths Classification of Zero-Straddling Reflection-Positive 4D $D_4$ Lattice Yang--Mills Actions: $K_4$-Clique Localization, Quaternionic Magnus $\Tr(F^3)$ Formula, Arithmetical $O(a^4 F^4)$ No-Go, and Simultaneous $O(a^2)$--$O(a^4 F^4)$ Improvement at Minimal Length $m=8$}}
+
+\author{Eriksson Lab (Yang--Mills Mathematical Physics Group)\\
+\small Sovereign Archive: \texttt{airr.science}\\
+\small Verification Repository: \texttt{github.com/lluiseriksson/ym-d4-all-lengths-zero-straddling-osrp}}
+
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the complete, all-lengths ($m \ge 3$) algebraic classification of $W(F_4)$-invariant, strictly zero-straddling Osterwalder--Seiler reflection-positive (OS-RP) Wilson-loop actions for four-dimensional $SU(N)$ ($N \ge 2$) lattice Yang--Mills theory on the root lattice $D_4$. Seven exact structural theorems are proved unconditionally and machine-verified via a standalone, choice-free, Init-only Lean~4.36.0 formalization ($28/28$ audited theorems, $0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{ofReduceBool}) together with an AST-audited zero-float $\ZZ/\QQ$ Python verification suite ($7/7$ certificates, $8/8$ \texttt{pytest -W error}).
+
+First, we prove the \emph{All-Lengths $K_4$-Clique Localization Theorem}: a closed nearest-neighbor walk $W$ of arbitrary length $m \ge 3$ on $D_4$ satisfies $\max_{g \in W(F_4)} \spanx(gW) \le 1$ if and only if its vertex set is a clique in the $D_4$ root graph, which has clique number $\omega(D_4) = 4$ and a single $W(F_4)$-orbit of $K_4$ regular tetrahedra ($96$ incident to the origin, splitting $64+32$ under $W(D_4)$ and fused by the Hadamard reflection $H_4$), with a unique non-backtracking length gap at $m = 5$. Second, via $S_4$ Schur's Lemma on the irreducible $3$-dimensional cycle space $Z_1(K_4;\RR) \cong \mathbf{3}_{S_4}$, we prove \emph{Universal Complex-$Z$ Hessian Proportionality} $\overline{H}_W(k) = \frac{4}{3}\|\mathbf{b}(W)\|^2 \frac{|W(F_4)\cdot W|}{32} \overline{H}_{K_3}(k)$ identically for all $k \in \CC^4$ and all $m \ge 3$, forcing universal $O(a^2)$ equation-of-motion rigidity $r_{\mathrm{EOM}}(W) = -\frac{1}{9}$ and total invariance of all tree-level propagator and linear Balaban renormalization-group constants across the entire infinite-dimensional zero-straddling cone. Third, by proving an exact $12$-frame $F_4$ $5$-design hyperplane-projection identity collapsing $-\frac{2}{9} I_{\mathrm{EOM}}^{(3D)} + \frac{1}{9} I_{\mathrm{cubic}}^{(3D)}$ to $-\frac{1}{18} I_{\mathrm{EOM}}^{(4D)}$, we derive the closed-form \emph{3D Quaternionic Magnus Formula}
+\[
+r_{F^3}(W) = \frac{1}{2}\!\left(\frac{s_6(W)}{s_4(W)} + \frac{1}{3}\right) \qquad \forall W \subset K_4,\; \forall m \ge 3,\; \forall SU(N),
+\]
+together with all-$p$ power scale-invariance $r_{F^3}(W^p) = r_{F^3}(W)$. Fourth, an exhaustive exact classification of all $18$ $W(F_4)$-orbits through $m \le 10$ proves that $r_{F^3}(W) \ge 0$ holds sharply for all $m \le 7$, is overturned at the \emph{exact minimal length} $m = 8$ by the unique conjugated two-triangle walk $W_{8,\mathrm{neg}} = (e_{01}\Delta_{123}e_{01}^{-1})\Delta_{023}$ with $r_{F^3} = -\frac{1}{8}$, and reaches a unique minimal abelianly null commutator walk $W_{10,\mathrm{null}}$ at $m = 10$ (vanishing identically through $O(a^6)$ with leading $O(a^8) = \frac{5}{192}$). Fifth, concatenating $K_3$ with powers of $W_{10,\mathrm{null}}^{\pm 1}$ yields an explicit non-backtracking \emph{Commutator Tower} $W_k^\mp$ ($m = 3 + 10k$) at fixed $F^2$ normalization with $r_{F^3}(W_k^\mp) = \frac{1 \mp 8k}{12} \to \mp\infty$. Sixth, we prove the exact all-$SU(N)$ non-Abelian $O(a^4 F^4)$ rotational-anisotropy law $\alpha_{\mathrm{aniso}}(W) = (3\|\mathbf{b}\|^4 - 5\sum_{i=1}^3 b_i^4)/\|\mathbf{b}\|^2$ and deduce via two independent arithmetical descents (mod~$8$ $2$-adic and mod~$25$ $5$-adic) on $x^4+y^4+z^4 = 3(x^2y^2+y^2z^2+z^2x^2)$ that \emph{no single zero-straddling orbit of any length $m \ge 3$ can ever achieve $O(a^4 F^4)$ rotational isotropy}. Seventh, inside the minimal $m \le 8$ zero-straddling positive-weight simplex $\{K_3, P_{\mathrm{tet}}, W_{8,\mathrm{neg}}\}$ we prove existence and uniqueness of the magic strictly positive-weight action $\mathrm{Cure\ IV}$ with Hessian fractions $(f_{K_3}, f_{P_{\mathrm{tet}}}, f_{W_{8,\mathrm{neg}}}) = (\frac{2}{5}, \frac{1}{3}, \frac{4}{15})$, which simultaneously achieves strict zero-straddling OS-RP, exact $O(a^2)$ on-shell Symanzik improvement ($r_{F^3} = 0$), and exact all-$SU(N)$ non-Abelian $O(a^4 F^4)$ rotational isotropy ($\alpha_{\mathrm{aniso}} = 0$), while proving exhaustively that no $2$-orbit simultaneous solution exists for $m \le 10$.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction and Main Results}
+
+\subsection{Context: Reflection Positivity versus Symanzik Improvement}
+In four-dimensional Euclidean lattice gauge theory~\cite{Wilson1974,OsterwalderSeiler1978}, constructing a continuum-improved lattice action that simultaneously preserves a strictly positive self-adjoint transfer matrix ($T = T^\dagger \ge 0$) is obstructed on the standard hypercubic lattice $\ZZ^4$ by a fundamental geometric tension. Eliminating tree-level $O(a^2)$ rotational and scaling artifacts in the L\"uscher--Weisz Symanzik program~\cite{LuscherWeisz1985} requires $1 \times 2$ rectangular plaquettes of temporal extent $\Delta x_0 = 2$ (with negative relative weights), which straddle the reflection hyperplane $x_0 = 0$, violate one-step Osterwalder--Seiler reflection positivity (OS-RP), and introduce unphysical negative-residue or complex-conjugate ghost poles.
+
+On the four-dimensional root lattice $D_4$ (the face-centered hypercubic lattice introduced to lattice gauge theory by Celmaster~\cite{Celmaster1982,Celmaster1984}), the $24$ nearest-neighbor root vectors $(\pm 1, \pm 1, 0, 0)$ (and permutations) form a spherical $4$-design on $S^3$. For four decades it was widely assumed that this fourth-order $O(4)$ rotational isotropy automatically rendered the minimal triangular Wilson action $S_{K_3}$ tree-level $O(a^2)$ Symanzik improved. Recent work overturned this folklore~\cite{ARR_Ptet} by showing that while $D_4$ eliminates all $O(4)$-breaking dimension-$6$ operators, the minimal triangle $K_3$ retains a nonzero physical non-Abelian dimension-$6$ operator $\Tr(F_{\mu\nu} F_{\nu\rho} F_{\rho\mu})$ with normalized ratio $r_{F^3}(K_3) = +\frac{1}{12}$, whereas the simple tetrahedral Petrie $4$-cycle $P_{\mathrm{tet}}$ satisfies $r_{F^3}(P_{\mathrm{tet}}) = 0$ while maintaining strict zero-straddling OS-RP ($\Delta x_0 \le 1$). Subsequent work~\cite{ARR_CureII,ARR_OSRP_O4} analyzed the positive-weight $2$-orbit ``Cure~II'' family mixing $K_3$ and $P_{\mathrm{tet}}$, discovering exact $O(a^4 F^4)$ rotational isotropy at the magic point $f_{K_3}^* = \frac{2}{3}$, $f_{P_{\mathrm{tet}}}^* = \frac{1}{3}$—yet at that point $r_{F^3} = \frac{2}{3}\cdot\frac{1}{12} = +\frac{1}{18} \ne 0$, leaving open whether \emph{any} strictly zero-straddling positive-weight OS-RP action on $D_4$ can simultaneously achieve exact $O(a^2)$ on-shell Symanzik improvement ($r_{F^3} = 0$) and exact $O(a^4 F^4)$ rotational isotropy, or even break the apparent positivity barrier $r_{F^3}(W) \ge 0$ observed for all simple loops and all loops of length $m \le 7$.
+
+\subsection{Summary of the Seven Exact Theorems}
+In this paper we completely resolve the algebraic structure of the infinite-dimensional cone of \emph{all} $W(F_4)$-invariant, strictly zero-straddling OS-RP closed-walk actions of arbitrary finite length $m \ge 3$ on 4D $D_4$ for all $SU(N)$ ($N \ge 2$). Every algebraic statement is proved in closed form with zero floating-point approximations and independently verified by a choice-free Lean~4.36.0 formalization and an AST-pure $\ZZ/\QQ$ Python suite.
+
+\begin{enumerate}
+  \item \textbf{Theorem~\ref{thm:clique} (All-Lengths $K_4$-Clique Localization \& $m=5$ Gap):} A closed nearest-neighbor walk $W$ of \emph{any} length $m \ge 3$ on $D_4$ satisfies $\max_{g \in W(F_4)} \spanx(gW) \le 1$ if and only if $V(W)$ is a clique of the $D_4$ root graph. We prove $\omega(D_4) = 4$, show all $96$ $K_4$ cliques incident to $0$ ($24$ per lattice site) form a single $W(F_4)$-orbit via Hadamard fusion, and prove that $m = 5$ is the unique non-backtracking length gap on $K_4$.
+  \item \textbf{Theorem~\ref{thm:schur} (Cycle-Area Isometry, $S_4$ Schur Rigidity \& Universal Complex-$Z$ Hessian Proportionality):} For every closed walk $W \subset K_4$ of any length $m \ge 3$, its signed $1$-cycle $c \in Z_1(K_4;\ZZ)$ and 3D tetrahedral oriented area vector $\mathbf{b}(W) \in \frac{1}{2}\ZZ^3$ satisfy $\sum_{e \in E(K_4)} c_e^2 = 4\|\mathbf{b}(W)\|^2$. By $S_4$ Schur's Lemma on $Z_1(K_4;\RR) \cong \mathbf{3}_{S_4}$, the $W(F_4)$-averaged quadratic fluctuation operator satisfies
+  \[
+    \overline{H}_W(k) = \frac{4}{3}\|\mathbf{b}(W)\|^2 \cdot \frac{|W(F_4)\cdot W|}{32} \cdot \overline{H}_{K_3}(k) \qquad \forall k \in \CC^4,\;\forall m \ge 3,
+  \]
+  forcing universal $r_{\mathrm{EOM}}(W) = -\frac{1}{9}$ and exact invariance of all tree-level gluon propagator and linear Balaban RG constants across all zero-straddling actions.
+  \item \textbf{Theorem~\ref{thm:magnus} (12-Frame $F_4$ $5$-Design Projection \& Exact 3D Quaternionic Magnus Formula):} Averaging over the $12$ distinct $K_4$ cube frames (dual $24$-cell short roots of $F_4$) maps $(I_{F^2}^{(3D)}, I_{F^3}^{(3D)}, -\frac{2}{9}I_{\mathrm{EOM}}^{(3D)} + \frac{1}{9}I_{\mathrm{cubic}}^{(3D)})$ identically to $(\frac{1}{2}I_{F^2}^{(4D)}, \frac{1}{4}I_{F^3}^{(4D)}, -\frac{1}{18}I_{\mathrm{EOM}}^{(4D)})$ with zero $O(4)$-breaking residual. Consequently, for every non-null walk $W \subset K_4$, every $m \ge 3$, and every $SU(N)$ ($N \ge 2$),
+  \[
+    r_{F^3}(W) = \frac{1}{2}\!\left(\frac{s_6(W)}{s_4(W)} + \frac{1}{3}\right), \qquad r_{F^3}(W^p) = r_{F^3}(W)\quad (\forall p \ge 1),
+  \]
+  where $s_4(W) = -\frac{1}{8}\|\mathbf{b}(W)\|^2$ and $s_6(W)$ are the $a^4, a^6$ scalar coefficients of the 3D unit-quaternion holonomy $q_W(a) = \prod_{r=0}^{m-1} \exp(\frac{a}{2}\mathbf{d}_r \cdot \mathbf{I})$.
+  \item \textbf{Theorem~\ref{thm:m10} (Exhaustive $m \le 10$ Classification, Sharp $m=8$ Breakdown, and Unique $m=10$ Abelianly Null Walk):} All $18$ non-backtracking $W(F_4)$-orbits for $m \le 10$ are classified (`1, 1, 0, 2, 1, 3, 4, 6` for $m = 3,\dots,10$) and cross-verified by both 3D quaternionic holonomy and full $1152$-element $W(F_4)$ BCH expansion. Every orbit with $m \le 7$ has $r_{F^3} \ge 0$ (equality iff $P_{\mathrm{tet}}$); at exact minimal length $m = 8$, the unique conjugated two-triangle walk $W_{8,\mathrm{neg}} = (e_{01}\Delta_{123}e_{01}^{-1})\Delta_{023}$ achieves $r_{F^3} = -\frac{1}{8} < 0$; at $m = 9$, $W_{9,\mathrm{neg}}$ achieves $r_{F^3} = -\frac{7}{12}$; and at exact minimal length $m = 10$, a unique abelianly null commutator walk $W_{10,\mathrm{null}}$ emerges, vanishing identically through $O(a^6)$ with leading pure dimension-$8$ term $O(a^8) = \frac{5}{192}$.
+  \item \textbf{Theorem~\ref{thm:tower} (Commutator-Tower Unboundedness):} For all $k \in \ZZ_{\ge 0}$, the non-backtracking walks $W_k^\mp = K_3 \cdot (W_{10}^\pm)^k$ of length $m = 3 + 10k$ have fixed area vector $\mathbf{b}(W_k^\mp) = \mathbf{b}(K_3)$, fixed $r_{\mathrm{EOM}} = -\frac{1}{9}$, fixed $\alpha_{\mathrm{aniso}} = +1$, and exact linear unboundedness $r_{F^3}(W_k^\mp) = \frac{1 \mp 8k}{12} \to \mp\infty$. Consequently, strictly zero-straddling positive-weight OS-RP actions with $r_{F^3} = 0$ exist with arbitrarily high ($1-\varepsilon$) quadratic weight on $K_3$.
+  \item \textbf{Theorem~\ref{thm:nogo} (Exact All-$SU(N)$ $O(a^4 F^4)$ Rotational-Anisotropy Law \& Arithmetical Single-Orbit No-Go):} For every non-null $W \subset K_4$ ($m \ge 3$) and every $SU(N)$ ($N \ge 2$), the unique $W(F_4)$-invariant, $O(4)$-breaking coefficient in the non-Abelian curvature quartic $\overline{\Tr(\Omega_2(W)^4)}$ (normalized to $\alpha_{\mathrm{aniso}}(K_3) = +1$) is
+  \[
+    \alpha_{\mathrm{aniso}}(W) = \frac{3\|\mathbf{b}(W)\|^4 - 5(b_1^4 + b_2^4 + b_3^4)}{\|\mathbf{b}(W)\|^2} \in \QQ.
+  \]
+  Setting $(x,y,z) = 2\mathbf{b}(W) \in \ZZ^3 \setminus \{0\}$, vanishing is equivalent to $x^4+y^4+z^4 = 3(x^2y^2+y^2z^2+z^2x^2)$, which we prove has \emph{no nontrivial integer solutions} via both mod~$8$ ($2$-adic) descent and mod~$25$ ($5$-adic) descent. Thus no single zero-straddling orbit of any length $m \ge 3$ can ever achieve $O(a^4 F^4)$ rotational isotropy.
+  \item \textbf{Theorem~\ref{thm:cure4} (Simultaneous Exact Improvement $\mathrm{Cure\ IV}$ \& $2$-Orbit Impossibility for $m \le 10$):} Inside the minimal-length ($m \le 8$) strictly positive-weight simplex $\{K_3, P_{\mathrm{tet}}, W_{8,\mathrm{neg}}\}$, there exists a \emph{unique} simultaneous solution $\mathrm{Cure\ IV}$ with Hessian weights $(f_{K_3}, f_{P_{\mathrm{tet}}}, f_{W_{8,\mathrm{neg}}}) = (\frac{2}{5}, \frac{1}{3}, \frac{4}{15})$ (and in $\{K_3, P_{\mathrm{tet}}, W_{9,\mathrm{neg}}\}$, the unique $\mathrm{Cure\ IV\text{-}9}$ point $(\frac{7}{12}, \frac{1}{3}, \frac{1}{12})$) achieving strict zero-straddling OS-RP, exact $r_{F^3} = 0$, and exact all-$SU(N)$ non-Abelian $O(a^4 F^4)$ rotational isotropy ($\alpha_{\mathrm{aniso}} = 0$). Exhaustive inspection of all $\binom{17}{2} = 136$ pairs of non-null orbits for $m \le 10$ proves that \emph{no} $2$-orbit simultaneous solution exists through $m \le 10$, establishing that $3$ orbits is strictly minimal at $m \le 8$ (and $m \le 10$).
+\end{enumerate}
+
+\subsection{Epistemic Scope}
+This work establishes exact algebraic, representation-theoretic, Diophantine, and perturbative-Symanzik structural theorems for lattice Yang--Mills actions on 4D $D_4$ for all $SU(N)$ ($N \ge 2$). It does \emph{not} claim a non-perturbative construction of the 4D continuum Yang--Mills theory or a resolution of the Clay Millennium Mass Gap Problem. Non-perturbative phase-diagram and $O(a^8)$ derivative-sector questions are explicitly demarcated as Open Problems in Section~\ref{sec:open}.
+
+% ==============================================================================
+\section{All-Lengths \texorpdfstring{$K_4$}{K4}-Clique Localization on 4D \texorpdfstring{$D_4$}{D4}}\label{sec:clique}
+
+Let $D_4 = \{v = (v_0, v_1, v_2, v_3) \in \ZZ^4 : v_0 + v_1 + v_2 + v_3 \equiv 0 \pmod 2\}$ equipped with the standard Euclidean inner product. Its $24$ minimal nonzero vectors (roots) have $\|v\|^2 = 2$ and form the $D_4$ root system $\Phi(D_4) = \{\text{permutations of } (\pm 1, \pm 1, 0, 0)\}$. The full symmetry group of $D_4$ is the Weyl group $W(F_4)$ of order $1152$, generated by the hyperoctahedral group $W(B_4)$ (all $384$ signed coordinate permutations) together with the Hadamard reflection
+\begin{equation}\label{eq:hadamard}
+  H_4 = \frac{1}{2}\begin{pmatrix}
+    1 & 1 & 1 & 1 \\
+    1 & 1 & -1 & -1 \\
+    1 & -1 & 1 & -1 \\
+    1 & -1 & -1 & 1
+  \end{pmatrix} \in W(F_4).
+\end{equation}
+The nearest-neighbor graph $\Gamma(D_4)$ has vertex set $D_4$ and edges connecting $u, v \in D_4$ whenever $u - v \in \Phi(D_4)$. For any finite closed nearest-neighbor walk $W = (v_0, v_1, \dots, v_m = v_0)$ in $\Gamma(D_4)$ with $m \ge 3$, define its temporal coordinate span $\spanx(W) = \max_{r,s} |(v_r - v_s)_0|$.
+
+\begin{definition}[Strictly Zero-Straddling OS-RP Walk]
+A $W(F_4)$-orbit of closed walks $W$ in $\Gamma(D_4)$ is \emph{strictly zero-straddling Osterwalder--Seiler reflection-positive} if
+\begin{equation}\label{eq:zstrad}
+  \max_{g \in W(F_4)} \spanx(gW) \le 1.
+\end{equation}
+Under~\eqref{eq:zstrad}, every loop in the $W(F_4)$-orbit lies inside a single slab $x_0 \in \{t, t+1\}$ for every $W(F_4)$-conjugate reflection hyperplane, so any positive-weight Wilson-loop action $S = \beta \sum_\gamma w_\gamma \sum_{W \in \mathcal{O}_\gamma} \ReTr(I - U(W))$ ($w_\gamma > 0$) satisfies one-step site/link Osterwalder--Seiler reflection positivity~\cite{OsterwalderSeiler1978,ARR_OSRP_O4} with a positive self-adjoint transfer matrix $T = T^\dagger \ge 0$ and zero ghost poles.
+\end{definition}
+
+\begin{theorem}[All-Lengths $K_4$-Clique Localization, $\omega(D_4)=4$, Single $W(F_4)$ Orbit, and $m=5$ Gap]\label{thm:clique}
+Let $v \in D_4 \setminus \{0\}$.
+\begin{enumerate}
+  \item[(a)] $\max_{g \in W(F_4)} |(gv)_0| \le 1$ if and only if $\|v\|^2 = 2$ (i.e., $v \in \Phi(D_4)$).
+  \item[(b)] Consequently, for every length $m \ge 3$, a closed walk $W = (v_0, \dots, v_m = v_0)$ in $\Gamma(D_4)$ satisfies~\eqref{eq:zstrad} if and only if every pair of distinct vertices $v_r, v_s \in V(W)$ satisfies $v_r - v_s \in \Phi(D_4)$, i.e., $V(W)$ is a clique in $\Gamma(D_4)$.
+  \item[(c)] The clique number of $\Gamma(D_4)$ is exactly $\omega(D_4) = 4$. Exactly $96$ $K_4$ cliques contain the origin ($24$ per lattice site), splitting as $64$ of centroid-sum type $(1,1,1,3)$ and $32$ of type $(0,2,2,2)$ under $W(D_4)$, and fusing into one single $W(F_4)$-orbit via $H_4$. Every $K_4$ clique is a regular tetrahedron of edge length $\sqrt{2}$ lying in a unique 3D hyperplane orthogonal to one of the $24$ short roots of $F_4$.
+  \item[(d)] No non-backtracking closed walk of length $m = 5$ exists on $K_4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) If $\|v\|^2 = 2$, then $v$ has two coordinates equal to $\pm 1$ and two equal to $0$. Every $g \in W(F_4)$ preserves $D_4$ and Euclidean norm, so $\|gv\|^2 = 2$ and hence $|(gv)_0| \le 1$. Conversely, suppose $\max_{g \in W(F_4)} |(gv)_0| \le 1$. Applying signed coordinate permutations $W(B_4) \subset W(F_4)$ forces $|v_i| \le 1$ for all $i \in \{0,1,2,3\}$. Choosing signs $s_i \in \{\pm 1\}$ with $s_i v_i = |v_i|$ and applying $H_4$ gives $(H_4(s\odot v))_0 = \frac{1}{2}\sum_{i=0}^3 |v_i| \le 1$, hence $\sum_{i=0}^3 |v_i| \le 2$. Since $|v_i| \in \{0,1\}$, we have $|v_i| = v_i^2$, so $\|v\|^2 = \sum |v_i| \le 2$. Because $v \in D_4 \setminus \{0\}$ has even coordinate sum, $\|v\|^2 \in 2\ZZ_{>0}$, forcing $\|v\|^2 = 2$.
+
+(b) Immediate from (a) applied to every difference $v_r - v_s$ ($v_r \ne v_s$) of vertices of $W$.
+
+(c) Fix the standard $K_4$ clique $K_4^{\mathrm{std}} = \{p_0, p_1, p_2, p_3\}$ with
+\begin{equation}\label{eq:p4}
+  p_0 = (0,0,0,0),\quad p_1 = (-1,-1,0,0),\quad p_2 = (-1,0,-1,0),\quad p_3 = (-1,0,0,-1).
+\end{equation}
+Suppose $w = (a,b,c,d) \in D_4$ satisfies $\|w\|^2 = 2$ and $\|w - p_i\|^2 = 2$ for $i=1,2,3$. Expanding $\|w - p_1\|^2 = \|w\|^2 + 2a + 2b + 2 = 2$ yields $a + b = -1$, and similarly $a + c = -1$ and $a + d = -1$. Hence $b = c = d = -1 - a$, and substituting into $\|w\|^2 = 2$ yields
+\[
+  a^2 + 3(-1-a)^2 = 4a^2 + 6a + 3 = 2 \iff 4a^2 + 6a + 1 = 0,
+\]
+which is impossible in $\ZZ$ since the left-hand side is odd. Thus no $K_5$ exists and $\omega(D_4) = 4$. Direct enumeration of mutually adjacent triples among the $24$ roots yields $96$ $K_4$ cliques containing $0$: $64$ with $|\sum_{r=0}^3 p_r|$ a permutation of $(1,1,1,3)$, and $32$ with $|\sum_{r=0}^3 p_r|$ a permutation of $(0,2,2,2)$ (such as $\{0, (-1,-1,0,0), (-1,0,-1,0), (0,-1,-1,0)\}$ lying in the hyperplane $x_3 = 0$). Applying $H_4$ maps the latter set to $\{0, (-1,-1,0,0), (-1,0,-1,0), (-1,0,0,1)\}$, which has centroid sum $(-3,-1,-1,1)$ of type $(1,1,1,3)$, fusing both $W(D_4)$ chiralities into a single $W(F_4)$-orbit. The $4$ vertices of $K_4^{\mathrm{std}}$ satisfy $u_\perp \cdot p_r = 0$ for the unit normal $u_\perp = \frac{1}{2}(1,-1,-1,-1)$ (a short root of $F_4$); its $W(F_4)$-orbit consists of all $24$ short roots $\{\pm e_\mu\} \cup \{\frac{1}{2}(\pm 1,\pm 1,\pm 1,\pm 1)\}$.
+
+(d) Up to $S_4$-relabeling, any non-backtracking closed walk $(v_0, v_1, v_2, v_3, v_4)$ of length $5$ on $K_4$ begins $0 \to 1 \to 2$. Since $v_3 \notin \{1, 2\}$, either $v_3 = 0$ or $v_3 = 3$. If $v_3 = 0$, non-backtracking at $v_3=0$ ($v_4 \ne 2$) and at $v_0=0$ ($v_4 \ne 1$) forces $v_4 = 3$, which creates the backtrack $v_3 \to v_4 \to v_0$ ($0 \to 3 \to 0$). If $v_3 = 3$, then $v_4 \notin \{2, 3\}$ (no backtrack/loop at $v_3$) and $v_4 \notin \{0, 1\}$ (no loop/backtrack at $v_0$), leaving no vertex in $\{0,1,2,3\}$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:clique} reduces the infinite-dimensional classification of all strictly zero-straddling OS-RP Wilson-loop actions of arbitrary length $m \ge 3$ on the infinite 4D lattice $D_4$ to cyclically reduced conjugacy classes in the free group $\pi_1(K_4) \cong F_3$ modulo $\Aut(K_4) = S_4$ and orientation reversal.
+\end{remark}
+
+% ==============================================================================
+\section{Universal Complex-\texorpdfstring{$Z$}{Z} Hessian Proportionality and \texorpdfstring{$r_{\mathrm{EOM}} = -\frac{1}{9}$}{r\_EOM = -1/9} Rigidity}\label{sec:schur}
+
+Restrict to the standard tetrahedron $K_4^{\mathrm{std}}$ of~\eqref{eq:p4}, whose unit normal is $u_\perp = \frac{1}{2}(1,-1,-1,-1)$. An explicit orthonormal basis $(E_1, E_2, E_3)$ of the 3D hyperplane $u_\perp^\perp \subset \RR^4$ is
+\begin{equation}\label{eq:frame}
+  E_1 = \tfrac{1}{2}(1,1,-1,1),\qquad E_2 = \tfrac{1}{2}(1,1,1,-1),\qquad E_3 = \tfrac{1}{2}(1,-1,1,1).
+\end{equation}
+Projecting the centered vertices $p_r - \frac{1}{4}\sum_{s=0}^3 p_s$ onto $(E_1, E_2, E_3)$ places $K_4^{\mathrm{std}}$ at the alternating vertices of the unit cube $[-\frac{1}{2}, \frac{1}{2}]^3$:
+\begin{equation}\label{eq:q3}
+  q_0 = \tfrac{1}{2}(1,1,1),\quad q_1 = \tfrac{1}{2}(-1,-1,1),\quad q_2 = \tfrac{1}{2}(1,-1,-1),\quad q_3 = \tfrac{1}{2}(-1,1,-1).
+\end{equation}
+Every oriented edge $(i \to j)$ of $K_4^{\mathrm{std}}$ has 3D step vector $\mathbf{d}_{ij} = q_j - q_i \in \{-1,0,1\}^3$ with $\|\mathbf{d}_{ij}\|^2 = 2$.
+
+For any closed walk $W = (i_0, i_1, \dots, i_m = i_0)$ on $K_4^{\mathrm{std}}$, let $c(W) = (c_{01}, c_{02}, c_{03}, c_{12}, c_{13}, c_{23}) \in Z_1(K_4; \ZZ)$ be its abelianized signed $1$-cycle (satisfying the Kirchhoff equations $\partial c = 0$), and define its 3D oriented area vector
+\begin{equation}\label{eq:areavec}
+  \mathbf{b}(W) = \frac{1}{2}\sum_{r=0}^{m-1} q_{i_r} \times q_{i_{r+1}} \in \frac{1}{2}\ZZ^3.
+\end{equation}
+
+\begin{lemma}[Cycle-Area Isometric Isomorphism]\label{lem:cycle_area}
+For every $1$-cycle $c \in Z_1(K_4; \ZZ)$, its quadrupled area vector $4\mathbf{b}(c) \in \ZZ^3$ is given by
+\[
+  4b_x = c_{01} - c_{03} + c_{12} + c_{23},\quad
+  4b_y = -c_{01} + c_{02} - c_{13} + c_{23},\quad
+  4b_z = -c_{02} + c_{03} + c_{12} - c_{13},
+\]
+and satisfies the exact isometric identity
+\begin{equation}\label{eq:cycle_isom}
+  c_{01}^2 + c_{02}^2 + c_{03}^2 + c_{12}^2 + c_{13}^2 + c_{23}^2 = 4\|\mathbf{b}(c)\|^2.
+\end{equation}
+In particular, $\mathbf{b}(W) = \mathbf{0}$ if and only if $c(W) = 0 \in Z_1(K_4;\ZZ)$ (i.e., $W$ is abelianly null).
+\end{lemma}
+
+\begin{proof}
+Using the Kirchhoff relations $c_{03} = -c_{01} - c_{02}$, $c_{13} = c_{01} - c_{12}$, and $c_{23} = c_{02} + c_{12}$ to eliminate the spanning tree edges $(03, 13, 23)$, both $4\sum_{e} c_e^2$ and $(4b_x)^2 + (4b_y)^2 + (4b_z)^2$ expand identically to $8(c_{01}^2 + c_{02}^2 + c_{12}^2 + c_{01}c_{02} - c_{01}c_{12} + c_{02}c_{12})$. (Machine-checked as \texttt{cycle\_norm\_eq\_area4\_norm}.)
+\end{proof}
+
+\begin{theorem}[Universal Complex-$Z$ Hessian Proportionality \& $O(a^2)$ EOM Rigidity]\label{thm:schur}
+Let $W$ be any closed walk of any length $m \ge 3$ on $K_4^{\mathrm{std}}$, and let $\overline{H}_W(k)$ denote the $W(F_4)$-averaged quadratic gauge-field fluctuation operator (the $12 \times 12$ Hermitian/holomorphic Hessian on the $12$ positive $D_4$ root link directions) at complex momentum $k \in \CC^4$, normalized per lattice site over the $W(F_4)$-orbit $\mathcal{O}_W$ of cardinality $|\mathcal{O}_W|$. Then:
+\begin{equation}\label{eq:hess_prop}
+  \overline{H}_W(k) = \frac{4}{3}\|\mathbf{b}(W)\|^2 \cdot \frac{|\mathcal{O}_W|}{32} \cdot \overline{H}_{K_3}(k) \qquad \forall k \in \CC^4,\;\forall m \ge 3.
+\end{equation}
+Consequently, for every non-null zero-straddling closed walk $W$ of every length $m \ge 3$:
+\begin{enumerate}
+  \item[(i)] All quadratic (Abelian) lattice artifacts at every order $O(a^{2r})$ ($r \ge 1$) are strictly invariant across all zero-straddling actions; in particular, the $O(a^2)$ equation-of-motion ratio is universally
+  \[
+    r_{\mathrm{EOM}}(W) = -\frac{1}{9}.
+  \]
+  \item[(ii)] Every tree-level gluon-propagator property—including the $5/8$ optical-mode screening~\cite{ARR_OSRP_O4}, zero gluon birefringence, and all linear Balaban renormalization-group bounds (\texttt{cut\_inf}, $G_{\mathrm{bal}}$, $C_{\mathrm{lin}}$)—is identically invariant across the entire infinite-dimensional cone of strictly zero-straddling OS-RP actions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the linearized (quadratic) expansion of $U(W) = \prod_{r=0}^{m-1} \exp(ia A_{e_r}(x_{e_r}))$, the first-order holonomy $\ell_W(k) = \sum_{e \in E(K_4^{\mathrm{std}})} c_e(W) \Phi_e(k)$ depends \emph{strictly linearly} on the signed $1$-cycle $c(W) \in Z_1(K_4^{\mathrm{std}}; \ZZ)$ (every repeated traversal of an undirected link $e$ at the same lattice bond $x_e$ adds with $\pm 1$ identically, with zero basepoint dependence). Hence by Lemma~\ref{lem:cycle_area}, $\ell_W(k)$ is a linear functional of the area vector $\mathbf{b}(W) \in \RR^3$.
+
+Decompose the $W(F_4)$-average over right cosets $W(F_4) = \bigsqcup_{[g]} g \cdot \Stab_{W(F_4)}(K_4^{\mathrm{std}})$, where $\Stab_{W(F_4)}(K_4^{\mathrm{std}}) \cong S_4$ acts on $\mathbf{b} \in \RR^3$ by the tetrahedral point group $T_d$ (containing all cyclic permutations of $(b_x, b_y, b_z)$ and all even sign flips). For each fixed coset representative $g$ and fixed complex momentum $k \in \CC^4$, the inner $S_4$-averaged quadratic form
+\[
+  Q_{g,k}(\mathbf{b}) := \sum_{\sigma \in S_4} \ell_{g(\sigma \cdot c)}(k) \, \ell_{g(\sigma \cdot c)}(-k)
+\]
+is a symmetric quadratic form on $\mathbf{b} \in \RR^3$ invariant under cyclic coordinate permutations and even sign flips. By $S_4$ Schur's Lemma (machine-checked as \texttt{s4\_schur\_lemma\_quad\_form}), any such quadratic form satisfies $Q_{g,k}(\mathbf{b}) = \lambda_{g,k} \|\mathbf{b}\|^2$ identically! Comparing with $K_3$ (for which $\|\mathbf{b}(K_3)\|^2 = \frac{3}{4}$ and $|\mathcal{O}_{K_3}| = 32$) gives~\eqref{eq:hess_prop} term-by-term for every coset $g$ and every $k \in \CC^4$. Consequences (i) and (ii) follow immediately since $r_{\mathrm{EOM}}(K_3) = -\frac{1}{9}$~\cite{ARR_Ptet} is determined solely by the $O(a^2)$ expansion of $\overline{H}_{K_3}(k)$.
+\end{proof}
+
+% ==============================================================================
+\section{12-Frame \texorpdfstring{$F_4$}{F4} 5-Design Projection and the Quaternionic Magnus Formula for \texorpdfstring{$r_{F^3}(W)$}{r\_F3(W)}}\label{sec:magnus}
+
+To extract the non-Abelian dimension-$6$ Symanzik coefficients of any closed walk $W \subset K_4^{\mathrm{std}}$ for arbitrary $SU(N)$ ($N \ge 2$), consider a constant non-Abelian gauge potential $A_\mu(x) = C_\mu \in \su(N)$ ($\mu = 0,1,2,3$), for which every straight lattice link is exact: $U(u \to u+d) = \exp(a\, d^\mu C_\mu)$. Its constant field strength and covariant derivative are $F_{\mu\nu} = [C_\mu, C_\nu]$ and $D_\rho F_{\mu\nu} = [C_\rho, F_{\mu\nu}]$, with the standard positive/real continuum invariants
+\begin{align*}
+  I_{F^2}^{(d)}(C) &= -\sum_{\mu,\nu=1}^d \Tr(F_{\mu\nu}^2), &
+  I_{\mathrm{EOM}}^{(d)}(C) &= -\sum_{\nu=1}^d \Tr\!\Big(\big(\textstyle\sum_\mu D_\mu F_{\mu\nu}\big)^2\Big), \\
+  I_{F^3}^{(d)}(C) &= \sum_{\mu,\nu,\rho=1}^d \Tr(F_{\mu\nu} F_{\nu\rho} F_{\rho\mu}), &
+  I_{\mathrm{cubic}}^{(3D)}(A) &= -\sum_{a \ne b} \Tr\!\big((D_a F_{ab})^2\big).
+\end{align*}
+Because $W(F_4)$ is a $4$-design in $O(4)$ and every antisymmetric contraction of a $W(F_4)$-invariant $6$-tensor vanishes modulo $O(4)$-invariants, the $W(F_4)$-averaged continuum expansion of any zero-straddling walk $W$ through $O(a^6)$ is strictly $O(4)$-invariant and takes the canonical Symanzik form
+\begin{equation}\label{eq:sym6}
+\begin{aligned}
+  \frac{1}{|W(F_4)|}\sum_{g \in W(F_4)} \ReTr\!\big(I - U_{gW}(a; C)\big)
+  &= c_4(W) a^4 I_{F^2}^{(4D)}(C) \\
+  &\quad + c_4(W) a^6 \Big( r_{\mathrm{EOM}}(W)\, I_{\mathrm{EOM}}^{(4D)}(C) \\
+  &\qquad\qquad\qquad - 2 r_{F^3}(W)\, I_{F^3}^{(4D)}(C) \Big) + O(a^8),
+\end{aligned}
+\end{equation}
+where the factor $-2$ matches the convention $r_{F^3}(K_3) = +\frac{1}{12}$ of~\cite{ARR_Ptet}. Notice that for every walk $W \subset K_4^{\mathrm{std}}$, the holonomy $U_W(a; C)$ depends only on the 3D projection $A_a = \sum_{\mu=0}^3 E_a^\mu C_\mu$ ($a=1,2,3$) onto the tetrahedron frame~\eqref{eq:frame}.
+
+\begin{lemma}[12-Frame $F_4$ $5$-Design Hyperplane-Projection Identity]\label{lem:12frame}
+The $W(F_4)$-orbit of the unordered triple of axes $\{\pm E_1, \pm E_2, \pm E_3\}$ consists of exactly $12$ distinct orthonormal 3D cube frames $\mathcal{F}_{12}$ (dual to the $12$ antipodal pairs of the $24$ short roots of $F_4$). For every constant non-Abelian background $C \in \su(N)^4$, averaging the 3D invariants of $A^{(f)}_a = E^{(f)}_a \cdot C$ over $f \in \mathcal{F}_{12}$ yields the exact identities
+\begin{align}
+  \frac{1}{12}\sum_{f \in \mathcal{F}_{12}} I_{F^2}^{(3D)}(A^{(f)}) &= \frac{1}{2}\, I_{F^2}^{(4D)}(C), \label{eq:proj_F2} \\
+  \frac{1}{12}\sum_{f \in \mathcal{F}_{12}} I_{F^3}^{(3D)}(A^{(f)}) &= \frac{1}{4}\, I_{F^3}^{(4D)}(C), \label{eq:proj_F3} \\
+  \frac{1}{12}\sum_{f \in \mathcal{F}_{12}} \!\left(-\frac{2}{9} I_{\mathrm{EOM}}^{(3D)}(A^{(f)}) + \frac{1}{9} I_{\mathrm{cubic}}^{(3D)}(A^{(f)})\right) &= -\frac{1}{18}\, I_{\mathrm{EOM}}^{(4D)}(C). \label{eq:proj_EOM}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Each frame $f \in \mathcal{F}_{12}$ defines the symmetric $2$-tensor projector $P^{(f)}_{\mu\nu} = \sum_{a=1}^3 E^{(f)}_{a,\mu} E^{(f)}_{a,\nu} = \delta_{\mu\nu} - u^{(f)}_\mu u^{(f)}_\nu$ and the symmetric $4$-tensor $Q^{(f)}_{\mu\nu\beta\rho} = \sum_{a=1}^3 E^{(f)}_{a,\mu} E^{(f)}_{a,\nu} E^{(f)}_{a,\beta} E^{(f)}_{a,\rho}$, where $\{\pm u^{(f)} : f \in \mathcal{F}_{12}\}$ are the $24$ unit short roots of $F_4$ (a spherical $5$-design on $S^3$). Since $I_{F^2}^{(3D)}$ and $I_{F^3}^{(3D)}$ contract only $2$-plane and $3$-plane antisymmetric indices, $O(4)$-averaging (exact for $4$-designs) multiplies them by $\binom{3}{2}/\binom{4}{2} = \frac{1}{2}$ and $\binom{3}{3}/\binom{4}{3} = \frac{1}{4}$, proving~\eqref{eq:proj_F2}--\eqref{eq:proj_F3}.
+
+For~\eqref{eq:proj_EOM}, observe that for \emph{any} compact Lie group $G$ and any smooth gauge field, both $I_{\mathrm{EOM}}^{(3D)}(A^{(f)})$ and $I_{\mathrm{cubic}}^{(3D)}(A^{(f)})$ are contractions of the $6$-index tensor $M_{\mu\nu\alpha,\beta\rho\sigma} = -\Tr(D_\mu F_{\nu\alpha}\, D_\beta F_{\rho\sigma})$ (which is antisymmetric in $(\nu,\alpha)$ and in $(\rho,\sigma)$) against $P^{(f)}_{\mu\nu} P^{(f)}_{\beta\rho} P^{(f)}_{\alpha\sigma}$ and $Q^{(f)}_{\mu\nu\beta\rho} P^{(f)}_{\alpha\sigma}$, respectively. Let $\mathcal{A}_{(\nu,\alpha),(\rho,\sigma)}$ denote antisymmetrization in the two index pairs $(\nu,\alpha)$ and $(\rho,\sigma)$. Direct exact evaluation over all $12$ frames $f \in \mathcal{F}_{12}$ establishes the exact $4^6 = 4{,}096$-component $O(4)$-invariant tensor identity
+\begin{equation}\label{eq:tensor4096}
+  \mathcal{A}_{(\nu,\alpha),(\rho,\sigma)}\!\left[\frac{1}{12}\sum_{f \in \mathcal{F}_{12}} \Big(-2 P^{(f)}_{\mu\nu} P^{(f)}_{\beta\rho} + Q^{(f)}_{\mu\nu\beta\rho}\Big) P^{(f)}_{\alpha\sigma}\right]
+  = -\frac{1}{2}\,\mathcal{A}_{(\nu,\alpha),(\rho,\sigma)}\!\big[\delta_{\mu\nu}\delta_{\beta\rho}\delta_{\alpha\sigma}\big],
+\end{equation}
+holding identically with \emph{zero} mismatches across all $4{,}096$ index tuples $(\mu,\nu,\beta,\rho,\alpha,\sigma) \in \{0,1,2,3\}^6$ and zero coefficients on all other $O(4)$ contractions ($\delta_{\mu\beta}\delta_{\nu\rho}\delta_{\alpha\sigma}$ and $\delta_{\mu\rho}\delta_{\beta\nu}\delta_{\alpha\sigma}$). Dividing~\eqref{eq:tensor4096} by $9$ and contracting against $M_{\mu\nu\alpha,\beta\rho\sigma}$ proves~\eqref{eq:proj_EOM} unconditionally for every Lie algebra $\mathfrak{g}$ and every smooth gauge field, without even invoking the Bianchi identity. Independently verified across all $4{,}096$ tensor entries and four skew non-Abelian backgrounds in Certificate~C3.
+\end{proof}
+
+\begin{theorem}[Exact 3D Quaternionic Magnus Formula \& All-$p$ Power Scale-Invariance]\label{thm:magnus}
+For any closed walk $W = (i_0, \dots, i_m = i_0)$ on $K_4^{\mathrm{std}}$ with 3D steps $\mathbf{d}_r = q_{i_{r+1}} - q_{i_r}$, define its 3D unit-quaternion holonomy series in $\HH[[a]]$ (with $\mathbf{I} = (\mathbf{i}, \mathbf{j}, \mathbf{k})$):
+\begin{equation}\label{eq:qhol}
+\begin{aligned}
+  q_W(a) := \prod_{r=0}^{m-1} \exp\!\left(\frac{a}{2}\,\mathbf{d}_r \cdot \mathbf{I}\right)
+  &= 1 + a^2 \mathbf{v}_2\cdot\mathbf{I} + a^3 \mathbf{v}_3\cdot\mathbf{I} + a^4(s_4(W) + \mathbf{v}_4\cdot\mathbf{I}) \\
+  &\quad + a^5 \mathbf{v}_5\cdot\mathbf{I} + a^6(s_6(W) + \mathbf{v}_6\cdot\mathbf{I}) + O(a^7).
+\end{aligned}
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[(a)] $s_4(W) = -\frac{1}{8}\|\mathbf{b}(W)\|^2$.
+  \item[(b)] For every non-null closed walk $W \subset K_4^{\mathrm{std}}$ ($\mathbf{b}(W) \ne \mathbf{0}$), every length $m \ge 3$, and every gauge group $SU(N)$ ($N \ge 2$), the exact non-Abelian $O(a^2)$ Symanzik $\Tr(F^3)$ coefficient is given by
+  \begin{equation}\label{eq:rf3_quat}
+    r_{F^3}(W) = \frac{1}{2}\!\left(\frac{s_6(W)}{s_4(W)} + \frac{1}{3}\right).
+  \end{equation}
+  In exact integer EGF coordinates $q_W(a) = \sum_{k=0}^6 \frac{a^k}{2^k k!} Q_k(W)$ with $Q_k(W) \in \ZZ^4$, this reads $r_{F^3}(W) = (Q_6^{\mathrm{re}}(W) + 40 Q_4^{\mathrm{re}}(W)) / (240 Q_4^{\mathrm{re}}(W))$.
+  \item[(c)] \textbf{(All-$p$ Power Scale-Invariance):} For every positive integer $p \ge 1$, the $p$-fold traversed walk $W^p$ satisfies $s_4(W^p) = p^2 s_4(W)$ and $s_6(W^p) = p^2 s_6(W)$, hence
+  \begin{equation}\label{eq:pow_inv}
+    r_{F^3}(W^p) = r_{F^3}(W) \qquad \forall p \ge 1.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $T_a = \frac{1}{2}\mathbf{I}_a \in \su(2) \hookrightarrow \su(N)$ satisfies $[T_a, T_b] = \varepsilon_{abc} T_c$ and $\ReTr(I - U_W) = 2(1 - \operatorname{Re} q_W)$, the expansion of $\ReTr(I - U_W)$ in nested commutators of $(A_1, A_2, A_3)$ has universal rational coefficients independent of $N \ge 2$. Inside the fixed 3D tetrahedron hyperplane $u_\perp^\perp$, averaging over $B_3 \cong T_d \times \{\pm 1\}$ produces a $B_3$-invariant dimension-$6$ action
+\[
+  S_{W,\mathrm{3D}}^{(6)}(A) = c_4^{(3D)}(W)\Big[ -\frac{2}{9} I_{\mathrm{EOM}}^{(3D)}(A) + \frac{1}{9} I_{\mathrm{cubic}}^{(3D)}(A) + \beta_{F^3}^{(3D)}(W)\, I_{F^3}^{(3D)}(A) \Big],
+\]
+where the quadratic-in-$F$ coefficients $(-\frac{2}{9}, +\frac{1}{9})$ are \emph{universal} across all walks $W \subset K_4$ by Theorem~\ref{thm:schur} (since they depend solely on the quadratic operator $\overline{H}_W(k) \propto \overline{H}_{K_3}(k)$, verified identically on $K_3$). Averaging over the $12$ cube frames $\mathcal{F}_{12}$ via Lemma~\ref{lem:12frame} and dividing by $\frac{1}{2} I_{F^2}^{(4D)}$ gives $r_{\mathrm{EOM}}^{(4D)} = -\frac{1}{9}$ and $-2 r_{F^3}(W) = \frac{1/4}{1/2}\beta_{F^3}^{(3D)}(W) = \frac{1}{2}\beta_{F^3}^{(3D)}(W)$, i.e., $\beta_{F^3}^{(3D)}(W) = -4 r_{F^3}(W)$.
+
+Now evaluate $S_{W,\mathrm{3D}}$ at the isotropic 3D background $A^\star = (T_1, T_2, T_3)$! Every proper rotation in $B_3$ conjugates $(T_1, T_2, T_3)$ in $SU(2)$, while every improper reflection negates $a \mapsto -a$, leaving all even powers of $\operatorname{Re} q_W(a)$ strictly invariant under $B_3$; hence \emph{no $B_3$-averaging is required at $A^\star$}. At $A^\star$, direct evaluation gives $I_{F^2}^{(3D)} = 3$, $I_{\mathrm{EOM}}^{(3D)} = 6$, $I_{\mathrm{cubic}}^{(3D)} = 3$, and $I_{F^3}^{(3D)} = -\frac{3}{2}$. Therefore
+\[
+  \frac{s_6(W)}{s_4(W)} = \frac{-\frac{2}{9}(6) + \frac{1}{9}(3) + (-4 r_{F^3}(W))(-\frac{3}{2})}{3} = -\frac{1}{3} + 2\, r_{F^3}(W),
+\]
+which rearranges to~\eqref{eq:rf3_quat}. For (a), $\mathbf{v}_2 = \frac{1}{2}\mathbf{b}(W)$ and the unit-quaternion norm identity $|q_W(a)|^2 = 1$ at $O(a^4)$ gives $2 s_4 + \|\mathbf{v}_2\|^2 = 0$, so $s_4 = -\frac{1}{8}\|\mathbf{b}\|^2$. For (c), $|q_W(a)|^2 = 1$ at $O(a^6)$ gives $2 s_6 + \|\mathbf{v}_3\|^2 + 2 \mathbf{v}_2\cdot\mathbf{v}_4 = 0$; induction on $p$ in the degree-$6$ truncated quaternion algebra (machine-checked as \texttt{power\_invariance\_struct}) shows $s_4(q_W^p) = p^2 s_4(q_W)$ and $s_6(q_W^p) = p^2 s_6(q_W)$, proving~\eqref{eq:pow_inv}.
+\end{proof}
+
+% ==============================================================================
+\section{Exhaustive Classification Through \texorpdfstring{$m \le 10$}{m <= 10} and Commutator-Tower Unboundedness}\label{sec:m10}
+
+By Theorem~\ref{thm:clique}, enumerating all $W(F_4)$-orbits of non-backtracking strictly zero-straddling closed walks of length $m$ on 4D $D_4$ is equivalent to enumerating non-backtracking closed walks of length $m$ on $K_4$ modulo $S_4$ vertex relabeling, cyclic shift, and orientation reversal.
+
+\begin{theorem}[Exhaustive Exact Classification for $m \le 10$]\label{thm:m10}
+There are exactly $18$ $W(F_4)$-orbits of non-backtracking strictly zero-straddling closed walks of length $3 \le m \le 10$ on 4D $D_4$, distributed as $(1, 1, 0, 2, 1, 3, 4, 6)$ for $m = 3, 4, 5, 6, 7, 8, 9, 10$, with exact invariants listed in Table~\ref{tab:m10}. Every single orbit satisfies $r_{\mathrm{EOM}} = -\frac{1}{9}$ (when non-null) and matches the 3D quaternionic formula~\eqref{eq:rf3_quat} identically against full $1152$-element $W(F_4)$ non-Abelian BCH expansion. In particular:
+\begin{enumerate}
+  \item[(a)] \textbf{(Sharp $m \le 7$ Positivity Barrier):} Every zero-straddling orbit of length $m \le 7$ satisfies $r_{F^3}(W) \ge 0$, with equality if and only if $W = P_{\mathrm{tet}}$ ($m = 4$).
+  \item[(b)] \textbf{(Exact Minimal $m = 8$ Counterexample):} At $m = 8$, the unique negative-$r_{F^3}$ orbit is the conjugated two-triangle walk
+  \begin{equation}\label{eq:w8neg}
+    W_{8,\mathrm{neg}} = (0,1,2,0,3,1,2,3) \;\sim\; (e_{01} \Delta_{123} e_{01}^{-1}) \cdot \Delta_{023},
+  \end{equation}
+  achieving $r_{F^3}(W_{8,\mathrm{neg}}) = -\frac{1}{8} < 0$ and $\alpha_{\mathrm{aniso}}(W_{8,\mathrm{neg}}) = +1$. Thus $m = 8$ is the exact minimal length at which the positive-weight $\Tr(F^3) \ge 0$ barrier breaks down.
+  \item[(c)] \textbf{(Deep Negative $m = 9$ Orbit):} At $m = 9$, the walk $W_{9,\mathrm{neg}} = (0,1,2,0,3,1,0,2,3)$ achieves $r_{F^3}(W_{9,\mathrm{neg}}) = -\frac{7}{12}$ with the same minimal area norm $\|\mathbf{b}\|^2 = \frac{3}{4}$ and anisotropy $\alpha_{\mathrm{aniso}} = +1$ as $K_3$.
+  \item[(d)] \textbf{(Unique Minimal $m = 10$ Abelianly Null Commutator Walk):} Zero abelianly null walks exist for $m \le 9$. At $m = 10$, there is a \emph{unique} abelianly null non-backtracking orbit,
+  \begin{equation}\label{eq:w10null}
+    W_{10,\mathrm{null}} = (0,1,2,0,3,1,0,2,1,3),
+  \end{equation}
+  whose 3D quaternion expansion satisfies
+  \[
+    q_{W_{10,\mathrm{null}}}(a) = 1 + a^4\!\left(-\frac{1}{4}\mathbf{i} - \frac{1}{4}\mathbf{j}\right) + a^5\!\left(-\frac{1}{8}\mathbf{i} + \frac{1}{8}\mathbf{j}\right) + a^6\!\left(\frac{5}{24}\mathbf{i} - \frac{1}{24}\mathbf{j} - \frac{1}{8}\mathbf{k}\right) + O(a^7),
+  \]
+  and whose $W(F_4)$-averaged 4D continuum action vanishes identically through $O(a^6)$, with leading pure dimension-$8$ non-Abelian coefficient $\frac{5}{192}$ on the isotropic 3D background $\mathrm{Bg}_2 = (T_1, T_2, T_3, 0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete exact classification of all $18$ $W(F_4)$-orbits of non-backtracking strictly zero-straddling closed walks of length $3 \le m \le 10$ on 4D $D_4$ (zero-float exact $\QQ$, verified by both Theorem~\ref{thm:magnus} and full $1152$-element $W(F_4)$ BCH expansion).}\label{tab:m10}
+\small
+\begin{tabular}{@{}r l c c c c c c@{}}
+\toprule
+$m$ & Canonical $K_4$ Walk & $\mathbf{b}(W)$ & $\|\mathbf{b}\|^2$ & $s_4$ & $s_6$ & $r_{F^3}$ & $\alpha_{\mathrm{aniso}}$ \\
+\midrule
+3  & $(0,1,2)$ [$K_3$]                 & $(\tfrac{1}{2},-\tfrac{1}{2},\tfrac{1}{2})$  & $3/4$  & $-3/32$  & $1/64$   & $+1/12$  & $+1$ \\
+4  & $(0,1,2,3)$ [$P_{\mathrm{tet}}$]  & $(1,0,0)$                                    & $1$    & $-1/8$   & $1/24$   & $0$      & $-2$ \\
+6  & $(0,1,2,0,1,2)$ [$K_3^2$]         & $(1,-1,1)$                                   & $3$    & $-3/8$   & $1/16$   & $+1/12$  & $+4$ \\
+6  & $(0,1,2,0,1,3)$                   & $(1,-1,0)$                                   & $2$    & $-1/4$   & $1/48$   & $+1/8$   & $+1$ \\
+7  & $(0,1,2,0,1,2,3)$                 & $(\tfrac{3}{2},-\tfrac{1}{2},\tfrac{1}{2})$  & $11/4$ & $-11/32$ & $19/192$ & $+1/44$  & $-13/11$ \\
+\midrule
+8  & $(0,1,2,0,3,1,2,3)$ [$W_{8,\mathrm{neg}}$] & $(1,0,1)$                           & $2$    & $-1/4$   & $7/48$   & $\mathbf{-1/8}$ & $\mathbf{+1}$ \\
+8  & $(0,1,2,0,3,2,1,3)$ [$W_{8,\mathrm{pos}}$] & $(0,-1,0)$                          & $1$    & $-1/8$   & $-1/12$  & $+1/2$   & $-2$ \\
+8  & $(0,1,2,3,0,1,2,3)$ [$P_{\mathrm{tet}}^2$] & $(2,0,0)$                           & $4$    & $-1/2$   & $1/6$    & $0$      & $-8$ \\
+\midrule
+9  & $(0,1,2,0,1,2,0,1,2)$ [$K_3^3$]   & $(\tfrac{3}{2},-\tfrac{3}{2},\tfrac{3}{2})$  & $27/4$ & $-27/32$ & $9/64$   & $+1/12$  & $+9$ \\
+9  & $(0,1,2,0,1,2,0,1,3)$             & $(\tfrac{3}{2},-\tfrac{3}{2},\tfrac{1}{2})$  & $19/4$ & $-19/32$ & $11/192$ & $+9/76$  & $+67/19$ \\
+9  & $(0,1,2,0,1,3,0,2,3)$             & $(\tfrac{3}{2},-\tfrac{1}{2},-\tfrac{1}{2})$ & $11/4$ & $-11/32$ & $-5/192$ & $+9/44$  & $-13/11$ \\
+9  & $(0,1,2,0,3,1,0,2,3)$ [$W_{9,\mathrm{neg}}$] & $(\tfrac{1}{2},\tfrac{1}{2},\tfrac{1}{2})$ & $3/4$ & $-3/32$ & $9/64$ & $\mathbf{-7/12}$ & $\mathbf{+1}$ \\
+\midrule
+10 & $(0,1,2,0,1,2,0,1,2,3)$           & $(2,-1,1)$                                   & $6$    & $-3/4$   & $3/16$   & $+1/24$  & $+3$ \\
+10 & $(0,1,2,0,1,2,3,0,1,3)$           & $(2,-1,0)$                                   & $5$    & $-5/8$   & $5/24$   & $0$      & $-2$ \\
+10 & $(0,1,2,0,1,2,3,0,2,3)$           & $(2,0,0)$                                    & $4$    & $-1/2$   & $1/6$    & $0$      & $-8$ \\
+10 & $(0,1,2,0,1,3,0,1,2,3)$           & $(2,-1,0)$                                   & $5$    & $-5/8$   & $1/12$   & $+1/10$  & $-2$ \\
+10 & $(0,1,2,0,1,3,0,2,1,3)$           & $(1,-1,-1)$                                  & $3$    & $-3/8$   & $1/16$   & $+1/12$  & $+4$ \\
+10 & $(0,1,2,0,3,1,0,2,1,3)$ [$W_{10,\mathrm{null}}$] & $(0,0,0)$                     & $0$    & $0$      & $0$      & null     & null \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Commutator-Tower Unboundedness of $r_{F^3}$]\label{thm:tower}
+Define the base triangle $\Delta = (0,2,3)$ and the two non-backtracking length-$10$ abelianly null commutator walks $W_{10}^+ = (0,1,2,0,3,1,0,2,1,3)$ and $W_{10}^- = (0,2,1,0,3,1,2,0,1,3)$ (a cyclic shift of the orientation reversal of $W_{10}^+$). For every integer $k \ge 0$, the concatenated walks
+\[
+  W_k^- := \Delta \cdot (W_{10}^+)^k, \qquad W_k^+ := \Delta \cdot (W_{10}^-)^k
+\]
+of length $m = 3 + 10k$ are non-backtracking, strictly zero-straddling OS-RP, share the exact same $O(a^4)\Tr(F^2)$ area vector $\mathbf{b} = (\frac{1}{2}, \frac{1}{2}, -\frac{1}{2})$, $r_{\mathrm{EOM}} = -\frac{1}{9}$, and $\alpha_{\mathrm{aniso}} = +1$ as $K_3$, and satisfy
+\begin{equation}\label{eq:tower}
+  r_{F^3}(W_k^-) = \frac{1 - 8k}{12} \;\xrightarrow{k\to\infty}\; -\infty, \qquad
+  r_{F^3}(W_k^+) = \frac{1 + 8k}{12} \;\xrightarrow{k\to\infty}\; +\infty.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $\Delta = (0,2,3)$ starts $0 \to 2$ and ends $3 \to 0$, while $W_{10}^+$ starts $0 \to 1$ and ends $3 \to 0$, and $W_{10}^-$ starts $0 \to 2$ and ends $3 \to 0$, every seam between $\Delta$ and $W_{10}^\pm$ (namely $3\to 0\to 1$ and $3\to 0\to 2$) and between repeated copies of $W_{10}^\pm$ ($3\to 0\to 1$ or $3\to 0\to 2$) is non-backtracking for every $k \ge 0$. Because $q_{W_{10}^\pm}(a) = 1 + a^4 (\mathbf{u}_4^\pm \cdot \mathbf{I}) + a^5 \mathbf{u}_5^\pm + a^6 \mathbf{u}_6^\pm + O(a^7)$ with $\mathbf{u}_4^\pm = (\mp\frac{1}{4}, \mp\frac{1}{4}, 0)$ and $\operatorname{Re} \mathbf{u}_6^\pm = 0$, induction on $k$ gives
+\[
+  \big(q_{W_{10}^\pm}(a)\big)^k = 1 + k a^4 (\mathbf{u}_4^\pm \cdot \mathbf{I}) + k a^5 \mathbf{u}_5^\pm + k a^6 \mathbf{u}_6^\pm + O(a^7).
+\]
+Multiplying on the left by $q_\Delta(a) = 1 + a^2(\frac{1}{4},\frac{1}{4},-\frac{1}{4})\cdot\mathbf{I} + \dots + a^4(-\frac{3}{32} + \dots) + a^6(\frac{1}{64} + \dots)$ leaves $s_4 = -\frac{3}{32}$ invariant and shifts $s_6$ linearly by $-k(\mathbf{v}_2(\Delta)\cdot \mathbf{u}_4^\pm) = \pm\frac{k}{8}$:
+\[
+  s_6(W_k^\mp) = \frac{1}{64} \pm \frac{k}{8} = \frac{1 \pm 8k}{64}.
+\]
+Substituting into~\eqref{eq:rf3_quat} gives $r_{F^3}(W_k^\mp) = \frac{1}{2}\big(\frac{(1 \pm 8k)/64}{-3/32} + \frac{1}{3}\big) = \frac{1 \mp 8k}{12}$. (Machine-checked for all $k \in \mathbb{N}$ as \texttt{comm\_tower\_unbounded\_minus} and \texttt{comm\_tower\_unbounded\_plus}.)
+\end{proof}
+
+\begin{corollary}[Arbitrarily $K_3$-Dominated $O(a^2)$ On-Shell Improvement]
+For any $\varepsilon > 0$, choosing $k > \frac{1-\varepsilon}{8\varepsilon}$ yields a strictly zero-straddling positive-weight OS-RP action $f_{K_3} = \frac{8k-1}{8k} > 1 - \varepsilon$, $f_{W_k^-} = \frac{1}{8k} < \varepsilon$ with exact $r_{F^3} = 0$.
+\end{corollary}
+
+% ==============================================================================
+\section{All-\texorpdfstring{$SU(N)$}{SU(N)} \texorpdfstring{$O(a^4 F^4)$}{O(a4 F4)} Rotational Anisotropy and Arithmetical Single-Orbit No-Go}\label{sec:nogo}
+
+Consider a general non-Abelian constant curvature tensor $F_{\mu\nu} \in \su(N)$ ($N \ge 2$). The leading quartic curvature term in $\ReTr(I - U_W)$ is $-\frac{1}{24} a^8 \Tr(\Omega_2(W)^4)$, where $\Omega_2(W) = \sum_{a=1}^3 b_a(W) F_a^{\mathrm{3D}} \in \su(N)$ depends strictly linearly on the 3D area vector $\mathbf{b}(W) = (b_1, b_2, b_3)$. Averaging over $W(F_4)$ therefore depends on $W$ solely through the $S_4$-averaged symmetric fourth-moment tensor $M_{abcd}^{(4)}(W) = \frac{1}{|S_4|}\sum_{\sigma \in S_4} (\sigma \mathbf{b})_a (\sigma \mathbf{b})_b (\sigma \mathbf{b})_c (\sigma \mathbf{b})_d$.
+
+Because $\operatorname{Sym}^4(\mathbf{3}_{S_4})^{S_4}$ is $2$-dimensional, spanned by the $O(3)$-invariant $\|\mathbf{b}\|^4$ and the $S_4$-invariant $\sum_{i=1}^3 b_i^4$, and the spherical average on $S^2$ satisfies $\mathbb{E}_{\hat{n} \in S^2}[n_1^4 + n_2^4 + n_3^4] = \frac{3}{5}$, the unique $O(4)$-breaking component of $M^{(4)}(W)$ normalized by $s_2(W) \propto \|\mathbf{b}(W)\|^2$ and scaled so that $\alpha_{\mathrm{aniso}}(K_3) = +1$ is
+\begin{equation}\label{eq:aniso}
+  \alpha_{\mathrm{aniso}}(W) = \frac{3\|\mathbf{b}(W)\|^4 - 5(b_1(W)^4 + b_2(W)^4 + b_3(W)^4)}{\|\mathbf{b}(W)\|^2} \in \QQ.
+\end{equation}
+Notice that~\eqref{eq:aniso} is \emph{independent of $N \ge 2$}: for any $SU(N)$ curvature $F_{\mu\nu} \in \su(N)$, $\Tr(\Omega_2^4) = \sum b_a b_b b_c b_d \Tr(F_a F_b F_c F_d)$ contracts the exact same $4$-tensor $M^{(4)}(W)$, so vanishing of $\sum_\gamma f_\gamma \alpha_{\mathrm{aniso}}(W_\gamma) = 0$ eliminates \emph{all} non-Abelian $\Tr(\Omega_2^4)$ rotational breaking simultaneously for every $SU(N)$ ($N \ge 2$).
+
+\begin{theorem}[Arithmetical Single-Orbit $O(a^4 F^4)$ Rotational-Isotropy No-Go]\label{thm:nogo}
+For every non-null strictly zero-straddling closed walk $W \subset K_4$ of arbitrary length $m \ge 3$ on 4D $D_4$,
+\[
+  \alpha_{\mathrm{aniso}}(W) \ne 0.
+\]
+Hence \emph{no single $W(F_4)$-orbit} of any zero-straddling OS-RP closed walk of any length $m \ge 3$ can ever achieve $O(a^4 F^4)$ rotational isotropy.
+\end{theorem}
+
+\begin{proof}
+Write $(x, y, z) = 2\mathbf{b}(W) \in \ZZ^3 \setminus \{(0,0,0)\}$. By~\eqref{eq:aniso}, $\alpha_{\mathrm{aniso}}(W) = 0$ is equivalent to
+\begin{equation}\label{eq:dioph}
+  3(x^2 + y^2 + z^2)^2 = 5(x^4 + y^4 + z^4) \iff x^4 + y^4 + z^4 = 3(x^2 y^2 + y^2 z^2 + z^2 x^2).
+\end{equation}
+We give two independent infinite-descent proofs that~\eqref{eq:dioph} has no nontrivial integer solution:
+\begin{itemize}
+  \item \textbf{$2$-Adic Proof (mod~$8$):} Suppose $(x,y,z) \ne (0,0,0)$ solves~\eqref{eq:dioph} with minimal $|x|+|y|+|z|$, so at least one of $x, y, z$ is odd. Modulo~$8$, every even square is $0$ or $4$ and every odd square is $1$, while every even fourth power is $0$ and every odd fourth power is $1$. If $k \in \{1,2,3\}$ of $x,y,z$ are odd, then $(x^4+y^4+z^4) \bmod 8 = k$, whereas $3(x^2y^2+y^2z^2+z^2x^2) \bmod 8$ equals $0$ for $k=1$, $3$ for $k=2$, and $1$ for $k=3$—contradicting~\eqref{eq:dioph} in all three cases! Hence $2 \mid x,y,z$, contradicting minimality.
+  \item \textbf{$5$-Adic Proof (mod~$25$):} From $3(x^2+y^2+z^2)^2 = 5(x^4+y^4+z^4)$, we have $5 \mid (x^2+y^2+z^2)$, so $25 \mid 3(x^2+y^2+z^2)^2$ and hence $5 \mid (x^4+y^4+z^4)$. By Fermat's Little Theorem, $t^4 \equiv 0 \text{ or } 1 \pmod 5$ according as $5 \mid t$ or $5 \nmid t$; the sum of three residues in $\{0,1\}$ is divisible by $5$ if and only if all three are $0$. Hence $5 \mid x,y,z$, again contradicting minimality.
+\end{itemize}
+Both local obstructions and the global infinite descent are machine-checked in Lean~4.36.0 (Table~\ref{tab:lean}).
+\end{proof}
+
+% ==============================================================================
+\section{Simultaneous Exact Improvement (\texorpdfstring{$\mathrm{Cure\ IV}$}{Cure IV}) and Minimal-Orbit Theorem}\label{sec:cure4}
+
+For any positive-weight linear combination $S = \beta \sum_\gamma w_\gamma \sum_{W \in \mathcal{O}_\gamma} \ReTr(I - U(W))$ ($w_\gamma > 0$) with normalized quadratic Hessian fractions $f_\gamma > 0$ ($\sum_\gamma f_\gamma = 1$, where $f_\gamma \propto w_\gamma \cdot \frac{4}{3}\|\mathbf{b}(W_\gamma)\|^2 \cdot \frac{|\mathcal{O}_\gamma|}{32}$), both $r_{F^3}$ and $\alpha_{\mathrm{aniso}}$ average linearly with the Hessian weights $f_\gamma$:
+\[
+  r_{F^3}^{\mathrm{eff}} = \sum_\gamma f_\gamma\, r_{F^3}(W_\gamma), \qquad
+  \alpha_{\mathrm{aniso}}^{\mathrm{eff}} = \sum_\gamma f_\gamma\, \alpha_{\mathrm{aniso}}(W_\gamma).
+\]
+
+\begin{theorem}[Simultaneous Exact $O(a^2)$--$O(a^4 F^4)$ Improvement \& $2$-Orbit Impossibility]\label{thm:cure4}
+\mbox{}
+\begin{enumerate}
+  \item[(a)] \textbf{(Minimal-Length Simultaneous Solution $\mathrm{Cure\ IV}$):} Inside the strictly positive-weight zero-straddling simplex $\{K_3, P_{\mathrm{tet}}, W_{8,\mathrm{neg}}\}$ (maximum loop length $m = 8$), there exists a \emph{unique} simultaneous solution to $r_{F^3}^{\mathrm{eff}} = 0$ and $\alpha_{\mathrm{aniso}}^{\mathrm{eff}} = 0$:
+  \begin{equation}\label{eq:cure4}
+  \begin{aligned}
+    \big(f_{K_3},\; f_{P_{\mathrm{tet}}},\; f_{W_{8,\mathrm{neg}}}\big) &= \left(\frac{2}{5},\; \frac{1}{3},\; \frac{4}{15}\right), \\
+    \big(w_{K_3},\; w_{P_{\mathrm{tet}}},\; w_{W_{8,\mathrm{neg}}}\big) &= \left(\frac{2}{5},\; \frac{1}{9},\; \frac{1}{45}\right),
+  \end{aligned}
+  \end{equation}
+  where per-loop weights $w_\gamma = f_\gamma / H_\gamma$ use the exact Hessian ratios $H_{K_3} = 1$, $H_{P_{\mathrm{tet}}} = 3$, $H_{W_{8,\mathrm{neg}}} = 12$ (matching $\sum_\gamma f_\gamma = 1$ to $S_{K_3}$ normalization). All three weights are strictly positive, ensuring:
+  \begin{itemize}
+    \item Strict zero-straddling Osterwalder--Seiler reflection positivity ($\Delta x_0 \le 1$, $w_\gamma > 0$),
+    \item Exact tree-level $O(a^2)$ non-Abelian on-shell Symanzik improvement ($r_{F^3}^{\mathrm{eff}} = 0$, pure universal EOM $r_{\mathrm{EOM}} = -\frac{1}{9}$), and
+    \item Exact all-$SU(N)$ non-Abelian $O(a^4 F^4)$ rotational isotropy ($\alpha_{\mathrm{aniso}}^{\mathrm{eff}} = 0$).
+  \end{itemize}
+  \item[(b)] \textbf{(High-$K_3$-Weight Variant $\mathrm{Cure\ IV\text{-}9}$):} Inside $\{K_3, P_{\mathrm{tet}}, W_{9,\mathrm{neg}}\}$ ($m_{\max} = 9$), the unique simultaneous solution is
+  \begin{equation}\label{eq:cure4_9}
+    \big(f_{K_3},\; f_{P_{\mathrm{tet}}},\; f_{W_{9,\mathrm{neg}}}\big) = \left(\frac{7}{12},\; \frac{1}{3},\; \frac{1}{12}\right),
+  \end{equation}
+  concentrating $58.3\%$ of the quadratic action weight on the minimal triangle $K_3$ and only $8.3\%$ on $W_{9,\mathrm{neg}}$.
+  \item[(c)] \textbf{(Exact $2$-Orbit Impossibility Through $m \le 10$):} Across all $\binom{17}{2} = 136$ pairs of non-null zero-straddling orbits of length $m \le 10$, \emph{no} strictly positive $2$-orbit convex combination achieves $(r_{F^3}^{\mathrm{eff}}, \alpha_{\mathrm{aniso}}^{\mathrm{eff}}) = (0, 0)$. Hence $3$ orbits is strictly minimal for $m \le 8$ (and through $m \le 10$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) From Table~\ref{tab:m10}, $(r_{F^3}, \alpha_{\mathrm{aniso}})$ equals $(\frac{1}{12}, +1)$ for $K_3$, $(0, -2)$ for $P_{\mathrm{tet}}$, and $(-\frac{1}{8}, +1)$ for $W_{8,\mathrm{neg}}$. Solving
+\[
+  f_0 + f_1 + f_5 = 1,\qquad
+  \frac{1}{12} f_0 - \frac{1}{8} f_5 = 0,\qquad
+  f_0 - 2 f_1 + f_5 = 0
+\]
+uniquely forces $f_1 = \frac{1}{3}$, $f_0 + f_5 = \frac{2}{3}$, and $f_0 = \frac{3}{2} f_5$, yielding $(f_0, f_1, f_5) = (\frac{2}{5}, \frac{1}{3}, \frac{4}{15}) > 0$. Notice also that setting $f_1 = 0$ recovers the pure $O(a^2)$-improved $2$-orbit action $\mathrm{Cure\ III}$: $(f_{K_3}, f_{W_{8,\mathrm{neg}}}) = (\frac{3}{5}, \frac{2}{5})$.
+(b) Replacing $W_{8,\mathrm{neg}}$ by $W_{9,\mathrm{neg}}$ ($(-\frac{7}{12}, +1)$) gives $f_1 = \frac{1}{3}$ and $f_0 = 7 f_9$, uniquely yielding $(\frac{7}{12}, \frac{1}{3}, \frac{1}{12})$.
+(c) Two vectors $(r_1, \alpha_1)$ and $(r_2, \alpha_2)$ admit a strictly positive combination equal to $(0,0)$ if and only if $r_1 \alpha_2 = r_2 \alpha_1$ and ($r_1 r_2 < 0$ or $\alpha_1 \alpha_2 < 0$). Exhaustive exact integer verification over all $136$ pairs from Table~\ref{tab:m10} (machine-checked as \texttt{no\_two\_orbit\_simultaneous\_m\_le\_8} and \texttt{no\_two\_orbit\_simultaneous\_m\_le\_10}) finds zero such pairs.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of strictly zero-straddling positive-weight OS-RP $D_4$ lattice Yang--Mills actions.}\label{tab:actions}
+\small
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Action Family & $m_{\max}$ & OS-RP ($\Delta x_0 \le 1$) & $r_{\mathrm{EOM}}$ & $r_{F^3}$ & $\alpha_{\mathrm{aniso}}$ ($O(a^4 F^4)$) \\
+\midrule
+Pure $K_3$ (Wilson triangle) & $3$ & Exact ($w>0$) & $-1/9$ & $+1/12$ & $+1$ \\
+Pure $P_{\mathrm{tet}}$ (Petrie $4$-cycle~\cite{ARR_Ptet}) & $4$ & Exact ($w>0$) & $-1/9$ & $0$ & $-2$ \\
+$\mathrm{Cure\ II}$ ($f_{K_3}=\tfrac{2}{3}, f_{P_{\mathrm{tet}}}=\tfrac{1}{3}$~\cite{ARR_CureII}) & $4$ & Exact ($w>0$) & $-1/9$ & $+1/18$ & $0$ \\
+$\mathrm{Cure\ III}$ ($f_{K_3}=\tfrac{3}{5}, f_{W_{8,\mathrm{neg}}}=\tfrac{2}{5}$) & $8$ & Exact ($w>0$) & $-1/9$ & $0$ & $+1$ \\
+$\mathbf{Cure\ IV}$ ($\tfrac{2}{5} K_3 + \tfrac{1}{3} P_{\mathrm{tet}} + \tfrac{4}{15} W_{8,\mathrm{neg}}$) & $\mathbf{8}$ & \textbf{Exact ($w>0$)} & $\mathbf{-1/9}$ & $\mathbf{0}$ & $\mathbf{0}$ \\
+$\mathbf{Cure\ IV\text{-}9}$ ($\tfrac{7}{12} K_3 + \tfrac{1}{3} P_{\mathrm{tet}} + \tfrac{1}{12} W_{9,\mathrm{neg}}$) & $\mathbf{9}$ & \textbf{Exact ($w>0$)} & $\mathbf{-1/9}$ & $\mathbf{0}$ & $\mathbf{0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Machine Verification Architecture}\label{sec:verif}
+
+All seven theorems are backed by two independent, zero-float machine-verified pillars executed on Linux (OVH Limburgo, Ubuntu 24.04):
+
+\begin{enumerate}
+  \item \textbf{Choice-Free Init-Only Lean~4.36.0 Formalization:} The standalone module \path{lean/D4ZeroStraddlingClassification.lean} compiles cleanly under the strict flag \texttt{-DwarningAsError=true} with zero Mathlib dependencies, \textbf{$28/28$ audited theorems}, $0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{Lean.ofReduceBool}, and $0$ warnings (Table~\ref{tab:lean}).
+  \item \textbf{AST-Audited Zero-Float $\ZZ/\QQ$ Python Suite:} The scripts \path{python/verify_all_lengths_osrp.py} and \path{tests/test_all_lengths_osrp.py} pass an integrated strict AST audit (\texttt{float\_literals=0}, \texttt{float\_calls=0}, \texttt{ast\_div=0}), certifying all $7$ certificates (C1--C7) and $8/8$ adversarial \texttt{pytest -W error} tests. Notably:
+  \begin{itemize}
+    \item Certificate~C2 verifies exact $\overline{H}_W(k) = \frac{4}{3}\|\mathbf{b}(W)\|^2 \overline{H}_{K_3}(k)$ over the Gaussian rationals $\QQ(i)$ across all $18$ orbits $m \le 10$ using exact rational complex exponentials $z_\mu = e^{ik_\mu} \in \QQ(i)\setminus\{0\}$.
+    \item Certificate~C3 verifies the unconditional $4^6 = 4{,}096$-entry antisymmetrized $6$-tensor identity~\eqref{eq:tensor4096} with $0$ mismatches across all $12$ $F_4$ cube frames.
+    \item Certificate~C6 verifies exact all-$SU(N)$ non-Abelian $\Tr(\Omega_2^4)$ rotational isotropy on a generic $6$-component $\su(3)_{\QQ(i)}$ curvature tensor rotated by an exact rational orthogonal matrix $Q \in O(4,\QQ)$ (entries in $\frac{1}{3}\ZZ$), yielding exact rational rotational difference {\small\texttt{Fraction(0, 1)}} for both $\mathrm{Cure\ IV}$ and $\mathrm{Cure\ IV\text{-}9}$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Audited Init-only Lean~4.36.0 theorem inventory ({\small\texttt{lean/D4ZeroStraddlingClassification.lean}}): $28/28$ theorems verified with $0$ {\small\texttt{sorryAx}}, $0$ {\small\texttt{Classical.choice}}, and $0$ {\small\texttt{Lean.ofReduceBool}}.}\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}l l c@{}}
+\toprule
+Paper Result & Lean~4.36.0 Theorem(s) & Scope \\
+\midrule
+Theorem~\ref{thm:clique}(a--d) & \texttt{d4\_zero\_straddling\_iff\_root}, \texttt{hadamard2\_normSq}, & $\forall v \in D_4$, $\omega=4$, \\
+ & \texttt{hadamard\_fuses\_k4\_orbits}, \texttt{d4\_clique\_number\_eq\_four}, & single $W(F_4)$ orbit, \\
+ & \texttt{no\_nonbacktracking\_closed\_walk\_len5\_on\_K4} & $m=5$ gap \\
+Theorem~\ref{thm:schur} & \texttt{cycle\_norm\_eq\_area4\_norm}, \texttt{s4\_schur\_lemma\_quad\_form} & $\forall c \in Z_1(K_4)$, $S_4$ \\
+Theorem~\ref{thm:magnus}(c) & \texttt{power\_invariance\_struct} & $\forall p \in \mathbb{N}$ \\
+Theorem~\ref{thm:m10} & \texttt{cert\_K3\_holonomy}, \texttt{cert\_Ptet\_holonomy}, \texttt{cert\_W8neg\_holonomy}, & exact EGF \\
+ & \texttt{cert\_W8pos\_holonomy}, \texttt{cert\_W9neg\_holonomy}, & quaternionic \\
+ & \texttt{cert\_W10p\_abelianly\_null}, \texttt{cert\_W10m\_abelianly\_null} & certificates \\
+Theorem~\ref{thm:tower} & \texttt{null\_comm\_power\_exact}, \texttt{comm\_tower\_s4\_s6\_exact}, & $\forall k \in \mathbb{N}$, \\
+ & \texttt{comm\_tower\_unbounded\_minus}, \texttt{comm\_tower\_unbounded\_plus} & $r_{F^3} = \frac{1 \mp 8k}{12}$ \\
+Theorem~\ref{thm:nogo} & \texttt{iso\_diophantine\_all\_even}, \texttt{iso\_diophantine\_all\_div5}, & $\forall (x,y,z) \in \ZZ^3\setminus\{0\}$, \\
+ & \texttt{single\_orbit\_F4\_isotropy\_nogo} & mod~$8$ \& mod~$25$ \\
+Theorem~\ref{thm:cure4} & \texttt{cert\_orbit\_anisotropies}, \texttt{cure\_III\_unique\_positive}, & uniqueness, \\
+ & \texttt{cure\_IV\_unique\_positive}, \texttt{cure\_IV\_9\_unique\_positive}, & $2$-orbit no-go \\
+ & \texttt{no\_two\_orbit\_simultaneous\_m\_le\_8}, \texttt{...\_m\_le\_10} & $m \le 10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Open Problems}\label{sec:open}
+
+\begin{openproblem}[Existence of a $2$-Orbit Simultaneous Solution for $m \ge 11$]
+Theorem~\ref{thm:cure4}(c) proves that no $2$-orbit positive-weight zero-straddling action achieves $(r_{F^3}, \alpha_{\mathrm{aniso}}) = (0,0)$ for $m \le 10$. Does there exist a closed walk $W \subset K_4$ of length $m \ge 11$ with $r_{F^3}(W) = 0$ and $\alpha_{\mathrm{aniso}}(W) > 0$ (which would immediately pair with $P_{\mathrm{tet}}$ to form a $2$-orbit simultaneous solution), or more generally a pair $(W_A, W_B)$ with collinear opposite-sign $(r_{F^3}, \alpha_{\mathrm{aniso}})$?
+\end{openproblem}
+
+\begin{openproblem}[Non-Perturbative $SU(3)$ Phase Diagram and 1-Loop $\Lambda$-Ratio of $\mathrm{Cure\ IV}$]
+In $\mathrm{Cure\ II}$ ($K_3 + P_{\mathrm{tet}}$), numerical $SU(3)$ Monte Carlo studies indicate a first-order bulk transition above $f_{P_{\mathrm{tet}}} \gtrsim 0.40$--$0.45$. Remarkably, $\mathrm{Cure\ IV}$ and $\mathrm{Cure\ IV\text{-}9}$ both sit at $f_{P_{\mathrm{tet}}} = \frac{1}{3} \approx 0.333 < 0.40$! Determining whether $\mathrm{Cure\ IV}$ and $\mathrm{Cure\ IV\text{-}9}$ remain completely bulk-transition-free for $SU(3)$ and computing their exact all-$N$ one-loop $\Lambda$-parameter ratios and continuum-scaling slopes is an attractive target for future work.
+\end{openproblem}
+
+\begin{openproblem}[Non-Abelian $O(a^8)$ Derivative Operators and Multi-Step Balaban Curvature]
+By Theorem~\ref{thm:schur}, all zero-straddling actions share identical linear Balaban RG propagators and identical Abelian $O(a^8)$ quadratic dispersion. Classifying the non-Abelian $O(a^8)$ BCH-commutator operators ($\Tr((\Omega_4^{\mathrm{BCH}})^2)$, $\Tr(\Omega_2 \Omega_6^{\mathrm{BCH}})$) and determining the sharp optimal nonlinear Balaban curvature constant $c_{\mathrm{intr}}$ over the extended $m \le 8$ zero-straddling simplex $\{K_3, P_{\mathrm{tet}}, W_{8,\mathrm{neg}}\}$ remains open.
+\end{openproblem}
+
+\begin{thebibliography}{99}
+\bibitem{Wilson1974} K.~G. Wilson, \emph{Confinement of quarks}, Phys.\ Rev.\ D \textbf{10} (1974), 2445--2459.
+\bibitem{OsterwalderSeiler1978} K.~Osterwalder and E.~Seiler, \emph{Gauge field theories on the lattice}, Ann.\ Phys.\ \textbf{110} (1978), 440--471.
+\bibitem{Celmaster1982} W.~Celmaster, \emph{Gauge theories on the body-centered hypercubic lattice}, Phys.\ Rev.\ D \textbf{26} (1982), 2955--2958.
+\bibitem{Celmaster1984} W.~Celmaster, \emph{Average plaquette of $SU(2)$ gauge theory on a body-centered hypercubic lattice}, Phys.\ Rev.\ Lett.\ \textbf{52} (1984), 403--406.
+\bibitem{LuscherWeisz1985} M.~L\"uscher and P.~Weisz, \emph{On-shell improved lattice gauge theories}, Commun.\ Math.\ Phys.\ \textbf{97} (1985), 59--77.
+\bibitem{ARR_Ptet} Eriksson Lab, \emph{The Tetrahedral Petrie 4-Cycle Action on 4D $D_4$ Lattice Yang--Mills: Exact Non-Abelian $O(a^2)$ On-Shell Symanzik Improvement, Unconditional Osterwalder--Schrader Positivity, and the Spherical Bianchi Defect}, \texttt{ARR-2026-58SZXJ9RTC8KW88Z}, \url{https://airr.science/papers/ARR-2026-58SZXJ9RTC8KW88Z/} (2026).
+\bibitem{ARR_CureII} Eriksson Lab, \emph{Exact $O(a^4 F^4)$ Rotational Isotropy at the Magic Supercritical Cure~II Point $w_{K_3}^* = 2/3$, All-$N$ One-Loop $\Lambda$-Parameter Ratios, and Triality Coset Decomposition for 4D $D_4$ Lattice Yang--Mills}, \texttt{ARR-2026-7NN1GPAPAZ9TVB4H}, \url{https://airr.science/papers/ARR-2026-7NN1GPAPAZ9TVB4H/} (2026).
+\bibitem{ARR_OSRP_O4} Eriksson Lab, \emph{Ghost-Free $O(a^4)$ Osterwalder--Seiler Reflection Positivity, Exact $5/8$ Optical Screening of the Static Quark Potential, Tetrahedral $K_4$ Mass-Gap Bounds, and $SU(3)$ Rotational Restoration on the 4D $D_4$ Lattice}, \texttt{ARR-2026-5PRNMQJCHV91GVE4}, \url{https://airr.science/papers/ARR-2026-5PRNMQJCHV91GVE4/} (2026).
+\end{thebibliography}
+
+\end{document}
