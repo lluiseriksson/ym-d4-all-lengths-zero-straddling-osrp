@@ -61,10 +61,15 @@ def test_c5_commutator_tower_unboundedness() -> None:
 
 
 def test_c6_nonabelian_su3_F4_isotropy(shared_data: dict) -> None:
-    c6 = mod.verify_c6_nonabelian_su3_F4_isotropy(shared_data["wf4"])
+    c6 = mod.verify_c6_nonabelian_su3_F4_isotropy(shared_data["wf4"], shared_data["frames"])
+    assert c6["bivector_1296_identities_mismatches"] == 0
     assert c6["su3_F2_exact_O4_invariant"] is True
+    assert c6["bch_Tr_Omega4_sq_O4_invariant_all_walks"] is True
+    assert c6["bch_Tr_Omega2_Omega6_O4_invariant_all_walks"] is True
     assert c6["cure_IV_exact_rot_diff"] == "0"
     assert c6["cure_IV_9_exact_rot_diff"] == "0"
+    assert c6["cure_IV_full_BCH_a8_rot_diff"] == "0"
+    assert c6["cure_IV_9_full_BCH_a8_rot_diff"] == "0"
 
 
 def test_c7_diophantine_and_2orbit_minimality(shared_data: dict) -> None:

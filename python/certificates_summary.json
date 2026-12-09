@@ -520,12 +520,17 @@
     ]
   },
   "C6_nonabelian_su3_F4_isotropy": {
+    "bivector_1296_identities_mismatches": 0,
     "su3_F2_exact_O4_invariant": true,
+    "bch_Tr_Omega4_sq_O4_invariant_all_walks": true,
+    "bch_Tr_Omega2_Omega6_O4_invariant_all_walks": true,
     "aniso_ratio_Ptet_over_K3": "-2",
     "aniso_ratio_W8neg_over_K3": "1",
     "aniso_ratio_W9neg_over_K3": "1",
     "cure_IV_exact_rot_diff": "0",
-    "cure_IV_9_exact_rot_diff": "0"
+    "cure_IV_9_exact_rot_diff": "0",
+    "cure_IV_full_BCH_a8_rot_diff": "0",
+    "cure_IV_9_full_BCH_a8_rot_diff": "0"
   },
   "C7_diophantine_and_2orbit_minimality": {
     "non_null_orbits_m_le_10": 17,

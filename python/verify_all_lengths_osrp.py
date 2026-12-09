@@ -727,14 +727,115 @@ def verify_c5_commutator_tower() -> dict:
 # Certificate C6: Exact Non-Abelian su(3) O(a^4 F^4) Rotational Isotropy over Q(i)!
 # ==============================================================================
 
-def verify_c6_nonabelian_su3_F4_isotropy(wf4: list) -> dict:
+def verify_c6_nonabelian_su3_F4_isotropy(wf4: list, frames: list) -> dict:
     """
     Construct a generic non-Abelian su(3) curvature tensor F_{mu nu} in su(3)_{Q(i)}
     and rotate it by an exact rational orthogonal matrix Q in O(4, Q) with entries in Z/3!
-    Prove that BOTH Cure IV (2/5, 1/3, 4/15) and Cure IV-9 (7/12, 1/3, 1/12) have
-    EXACT ZERO (Fraction(0, 1)) rotational breaking of Tr(Omega_2^4)!
+    Verifies BOTH:
+      (a) Complete 6^4 = 1,296-entry bivector 4-tensor identities:
+            S_3 - S_2 = (-O_1 + O_2 - O_3 + O_4) / 48  (all-Lie-algebra BCH commutator isotropy!)
+            S_1 + 2 S_2 = (O_1 + O_3 + O_4) / 24
+            S_1 + 2 S_3 = (O_2 + 2 O_4) / 24
+      (b) Full non-Abelian O(a^8) = O(a^4 F^4) BCH expansion (Tr(Omega_2^4), Tr(Omega_4^2),
+          Tr(Omega_2 Omega_6), and total Re Tr(I - U_W)|_{a^8}) on su(3)_{Q(i)} for K_3, P_tet,
+          W_{8,neg}, and W_{9,neg}, proving exact Fraction(0, 1) rotational breaking for BOTH
+          BCH commutator sectors on every walk AND exact Fraction(0, 1) total O(a^8) rotational
+          breaking for Cure IV (2/5, 1/3, 4/15) and Cure IV-9 (7/12, 1/3, 1/12)!
     """
-    # Exact rational O(4) matrix Q (rows orthogonal, norm^2 = 1):
+    # --- Part (a): Complete 6^4 = 1,296-entry bivector 4-tensor identities ---
+    pairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    all_bivs = []
+    for fr in frames:
+        e1, e2, e3 = fr
+        bivs = []
+        for u, w in ((e2, e3), (e3, e1), (e1, e2)):
+            bivs.append([u[mu] * w[nu] - u[nu] * w[mu] for (mu, nu) in pairs])
+        all_bivs.append(bivs)
+
+    def sym_cyc_rev(T: dict) -> dict:
+        out = {}
+        for p in range(6):
+            for q in range(6):
+                for r in range(6):
+                    for s in range(6):
+                        tot = (
+                            T[(p, q, r, s)] + T[(q, r, s, p)] + T[(r, s, p, q)] + T[(s, p, q, r)]
+                            + T[(s, r, q, p)] + T[(r, q, p, s)] + T[(q, p, s, r)] + T[(p, s, r, q)]
+                        )
+                        out[(p, q, r, s)] = frac_div(tot, F(8))
+        return out
+
+    T1 = {(p, q, r, s): F(0) for p in range(6) for q in range(6) for r in range(6) for s in range(6)}
+    T2 = dict(T1)
+    T3 = dict(T1)
+    for bivs in all_bivs:
+        for a in range(3):
+            va = bivs[a]
+            for p in range(6):
+                if va[p] == 0:
+                    continue
+                for q in range(6):
+                    if va[q] == 0:
+                        continue
+                    for r in range(6):
+                        if va[r] == 0:
+                            continue
+                        for s in range(6):
+                            if va[s] != 0:
+                                T1[(p, q, r, s)] += va[p] * va[q] * va[r] * va[s]
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            va, vb = bivs[a], bivs[b]
+            for p in range(6):
+                for q in range(6):
+                    for r in range(6):
+                        for s in range(6):
+                            if va[p] and va[q] and vb[r] and vb[s]:
+                                T2[(p, q, r, s)] += va[p] * va[q] * vb[r] * vb[s]
+                            if va[p] and vb[q] and va[r] and vb[s]:
+                                T3[(p, q, r, s)] += va[p] * vb[q] * va[r] * vb[s]
+
+    S1 = sym_cyc_rev({k: frac_div(val, F(12)) for k, val in T1.items()})
+    S2 = sym_cyc_rev({k: frac_div(val, F(12)) for k, val in T2.items()})
+    S3 = sym_cyc_rev({k: frac_div(val, F(12)) for k, val in T3.items()})
+
+    E4 = []
+    for p in range(6):
+        mu, nu = pairs[p]
+        M = [[F(1) if (a == mu and b == nu) else (F(-1) if (a == nu and b == mu) else F(0))
+              for b in range(4)] for a in range(4)]
+        E4.append(M)
+
+    def tr4_e(A, B, C, D) -> Fraction:
+        def mm4(X, Y):
+            return [[sum(X[i][k] * Y[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+        M = mm4(mm4(A, B), mm4(C, D))
+        return M[0][0] + M[1][1] + M[2][2] + M[3][3]
+
+    O1, O2, O3, O4 = {}, {}, {}, {}
+    for p in range(6):
+        for q in range(6):
+            for r in range(6):
+                for s in range(6):
+                    O1[(p, q, r, s)] = F(4) if (p == q and r == s) else F(0)
+                    O2[(p, q, r, s)] = F(4) if (p == r and q == s) else F(0)
+                    O3[(p, q, r, s)] = tr4_e(E4[p], E4[q], E4[r], E4[s])
+                    O4[(p, q, r, s)] = tr4_e(E4[p], E4[r], E4[q], E4[s])
+
+    SO1 = sym_cyc_rev(O1)
+    SO2 = sym_cyc_rev(O2)
+    SO3 = sym_cyc_rev(O3)
+    SO4 = sym_cyc_rev(O4)
+    biv_mismatches = 0
+    for k in S1:
+        if S3[k] - S2[k] != frac_div(-SO1[k] + SO2[k] - SO3[k] + SO4[k], F(48)):
+            biv_mismatches += 1
+        if S1[k] + F(2) * S2[k] != frac_div(SO1[k] + SO3[k] + SO4[k], F(24)):
+            biv_mismatches += 1
+        if S1[k] + F(2) * S3[k] != frac_div(SO2[k] + F(2) * SO4[k], F(24)):
+            biv_mismatches += 1
+    assert biv_mismatches == 0
+
+    # --- Part (b): Exact rational O(4) matrix Q (rows orthogonal, norm^2 = 1) ---
     Q = (
         (F(1, 3), F(2, 3), F(2, 3), F(0)),
         (F(-2, 3), F(1, 3), F(0), F(2, 3)),
@@ -870,19 +971,129 @@ def verify_c6_nonabelian_su3_F4_isotropy(wf4: list) -> dict:
     assert frac_div(diffs["W8neg"], diffs["K3"]) == F(1)
     assert frac_div(diffs["W9neg"], diffs["K3"]) == F(1)
 
-    # Verify EXACT ZERO rotational breaking for Cure IV and Cure IV-9!
+    # Verify EXACT ZERO rotational breaking for Cure IV and Cure IV-9 on Tr(Omega_2^4)!
     cure_iv_diff = F(2, 5) * diffs["K3"] + F(1, 3) * diffs["Ptet"] + F(4, 15) * diffs["W8neg"]
     cure_iv9_diff = F(7, 12) * diffs["K3"] + F(1, 3) * diffs["Ptet"] + F(1, 12) * diffs["W9neg"]
     assert cure_iv_diff == F(0)
     assert cure_iv9_diff == F(0)
 
+    # --- Part (c): Full non-Abelian su(3) BCH a^8 = Tr(Omega_2^4) + Tr(Omega_4^2) + Tr(Omega_2 Omega_6) ---
+    id3 = tuple(tuple((F(1), F(0)) if r == c else (F(0), F(0)) for c in range(3)) for r in range(3))
+    verts_k4 = (
+        (F(-1, 2), F(-1, 2), F(-1, 2)),
+        (F(1, 2), F(1, 2), F(-1, 2)),
+        (F(1, 2), F(-1, 2), F(1, 2)),
+        (F(-1, 2), F(1, 2), F(1, 2)),
+    )
+
+    def mat_sub(A, B):
+        return tuple(tuple(qi_sub(A[r][c], B[r][c]) for c in range(3)) for r in range(3))
+
+    def poly_mul4(P, Qp):
+        R = [zero3 for _ in range(5)]
+        for i in range(5):
+            for j in range(5 - i):
+                R[i + j] = mat_add(R[i + j], mat_mul(P[i], Qp[j]))
+        return R
+
+    def exp4(X):
+        X2 = mat_mul(X, X)
+        X3 = mat_mul(X2, X)
+        X4 = mat_mul(X3, X)
+        return [id3, X, mat_smul(F(1, 2), X2), mat_smul(F(1, 6), X3), mat_smul(F(1, 24), X4)]
+
+    def walk_bch_a8(seq: tuple[int, ...], B3):
+        m = len(seq)
+        U = [id3, zero3, zero3, zero3, zero3]
+        for r in range(m):
+            va, vb = verts_k4[seq[r]], verts_k4[seq[(r + 1) % m]]
+            c1 = F(1, 2) * (va[1] * vb[2] - va[2] * vb[1])
+            c2 = F(1, 2) * (va[2] * vb[0] - va[0] * vb[2])
+            c3 = F(1, 2) * (va[0] * vb[1] - va[1] * vb[0])
+            X = zero3
+            if c1 != 0:
+                X = mat_add(X, mat_smul(c1, B3[0]))
+            if c2 != 0:
+                X = mat_add(X, mat_smul(c2, B3[1]))
+            if c3 != 0:
+                X = mat_add(X, mat_smul(c3, B3[2]))
+            U = poly_mul4(U, exp4(X))
+        D = [zero3, U[1], U[2], U[3], U[4]]
+        D2 = poly_mul4(D, D)
+        D3 = poly_mul4(D2, D)
+        Om1 = D[1]
+        Om2 = mat_sub(D[2], mat_smul(F(1, 2), D2[2]))
+        Om3 = mat_add(mat_sub(D[3], mat_smul(F(1, 2), D2[3])), mat_smul(F(1, 3), D3[3]))
+        tot_a8 = -mat_tr_re(U[4])
+        Om1_2 = mat_mul(Om1, Om1)
+        t_om2_4 = F(-1, 24) * mat_tr_re(mat_mul(Om1_2, Om1_2))
+        t_om4_2 = F(-1, 2) * mat_tr_re(mat_mul(Om2, Om2))
+        t_om2_om6 = -mat_tr_re(mat_mul(Om1, Om3))
+        assert tot_a8 == t_om2_4 + t_om4_2 + t_om2_om6
+        return -mat_tr_re(U[2]), tot_a8, t_om2_4, t_om4_2, t_om2_om6
+
+    def proj_B(F_tens, fr):
+        e1, e2, e3 = fr
+        def f_uv(u, w):
+            M = zero3
+            for mu in range(4):
+                if u[mu] == 0:
+                    continue
+                for nu in range(4):
+                    if w[nu] == 0 or mu == nu:
+                        continue
+                    M = mat_add(M, mat_smul(u[mu] * w[nu], F_tens[mu][nu]))
+            return M
+        return (f_uv(e2, e3), f_uv(e3, e1), f_uv(e1, e2))
+
+    def avg_bch_a8(seq: tuple[int, ...], F_tens):
+        sums = [F(0) for _ in range(5)]
+        cnt = 0
+        for fr in frames:
+            B0 = proj_B(F_tens, fr)
+            for perm in itertools.permutations((0, 1, 2)):
+                inv = (1 if perm[0] > perm[1] else 0) + (1 if perm[0] > perm[2] else 0) + (1 if perm[1] > perm[2] else 0)
+                ps = -1 if (inv % 2) else 1
+                for s1 in (1, -1):
+                    for s2 in (1, -1):
+                        Bp = (
+                            mat_smul(F(s2 * ps), B0[perm[0]]),
+                            mat_smul(F(s1 * ps), B0[perm[1]]),
+                            mat_smul(F(s1 * s2 * ps), B0[perm[2]]),
+                        )
+                        res = walk_bch_a8(seq, Bp)
+                        for k in range(5):
+                            sums[k] += res[k]
+                        cnt += 1
+        return [frac_div(s, F(cnt)) for s in sums]
+
+    bch_tot_diffs = {}
+    for name, seq in walks.items():
+        r0 = avg_bch_a8(seq, F_orig)
+        r1 = avg_bch_a8(seq, F_rot)
+        assert r0[0] == r1[0]
+        # Exact O(4) invariance of BOTH BCH commutator sectors Tr(Omega_4^2) and Tr(Omega_2 Omega_6)!
+        assert r1[3] == r0[3], f"Tr(Omega_4^2) not O(4)-invariant on {name}"
+        assert r1[4] == r0[4], f"Tr(Omega_2 Omega_6) not O(4)-invariant on {name}"
+        bch_tot_diffs[name] = frac_div(r1[1] - r0[1], r0[0])
+
+    cure_iv_bch_tot = F(2, 5) * bch_tot_diffs["K3"] + F(1, 3) * bch_tot_diffs["Ptet"] + F(4, 15) * bch_tot_diffs["W8neg"]
+    cure_iv9_bch_tot = F(7, 12) * bch_tot_diffs["K3"] + F(1, 3) * bch_tot_diffs["Ptet"] + F(1, 12) * bch_tot_diffs["W9neg"]
+    assert cure_iv_bch_tot == F(0)
+    assert cure_iv9_bch_tot == F(0)
+
     return {
+        "bivector_1296_identities_mismatches": biv_mismatches,
         "su3_F2_exact_O4_invariant": True,
+        "bch_Tr_Omega4_sq_O4_invariant_all_walks": True,
+        "bch_Tr_Omega2_Omega6_O4_invariant_all_walks": True,
         "aniso_ratio_Ptet_over_K3": "-2",
         "aniso_ratio_W8neg_over_K3": "1",
         "aniso_ratio_W9neg_over_K3": "1",
         "cure_IV_exact_rot_diff": str(cure_iv_diff),
         "cure_IV_9_exact_rot_diff": str(cure_iv9_diff),
+        "cure_IV_full_BCH_a8_rot_diff": str(cure_iv_bch_tot),
+        "cure_IV_9_full_BCH_a8_rot_diff": str(cure_iv9_bch_tot),
     }
 
 
@@ -938,7 +1149,7 @@ def run_all_certificates() -> dict:
     c2 = verify_c2_complexZ_hessian(wf4, c4["orbits"])
     c3 = verify_c3_f4_5design_projection(frames)
     c5 = verify_c5_commutator_tower()
-    c6 = verify_c6_nonabelian_su3_F4_isotropy(wf4)
+    c6 = verify_c6_nonabelian_su3_F4_isotropy(wf4, frames)
     c7 = verify_c7_minimality(c4["orbits"])
     return {
         "ast_audit": ast_audit,
